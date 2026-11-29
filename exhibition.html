@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Exhibition — fabian wachter</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 24px clamp(16px, 3vw, 40px);
+      background: #fff;
+      color: #111;
+      font-family: "Avenir Medium", Avenir, "Avenir Next", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 48px);
+      min-height: calc(100svh - 48px);
+    }
+
+    .navigation,
+    .navigation a,
+    .navigation button,
+    .back {
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .navigation {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      gap: 32px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navigation button,
+    .shuffle {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .shuffle { margin-left: auto; }
+    .projects-menu { position: relative; }
+
+    .submenu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .projects-menu:hover .submenu,
+    .projects-menu:focus-within .submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .wall {
+      display: grid;
+      flex: 1 0 auto;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: clamp(58px, 7vw, 112px);
+      grid-auto-flow: dense;
+      align-content: center;
+      align-items: center;
+      justify-items: center;
+      gap: clamp(14px, 2.5vw, 32px);
+      width: 100%;
+      padding: 28px 0;
+    }
+
+    .artwork {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 5px;
+      background: #fff;
+      border: 1px solid #ededed;
+      box-shadow: 0 2px 9px rgb(0 0 0 / 13%);
+    }
+
+    .artwork img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+    }
+
+    .artwork figcaption {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 0;
+      z-index: 1;
+      max-width: min(220px, 70vw);
+      padding: 2px 4px;
+      background: rgb(255 255 255 / 92%);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.25;
+      text-align: left;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 120ms ease;
+      pointer-events: none;
+    }
+
+    .artwork:hover figcaption,
+    .artwork:focus figcaption {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      padding: 14px 0 0;
+    }
+
+    .name {
+      margin: 0 0 14px;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .name a,
+    .contact a,
+    .back {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .contact { margin: 0; line-height: 1.4; }
+    .back { flex: 0 0 auto; }
+
+    @media (max-width: 600px) {
+      body {
+        padding-top: max(16px, env(safe-area-inset-top));
+        padding-right: max(16px, env(safe-area-inset-right));
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        padding-left: max(16px, env(safe-area-inset-left));
+      }
+
+      .page { min-height: calc(100svh - 32px); }
+      .navigation { gap: 20px; }
+      .wall {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 68px;
+        gap: 16px 10px;
+        align-content: start;
+        padding: 40px 0;
+      }
+
+      .artwork figcaption {
+        display: none;
+      }
+
+      .artwork { padding: 4px; }
+      .footer { gap: 16px; }
+      .name { font-size: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .artwork figcaption { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="navigation" aria-label="Navigation">
+      <div class="projects-menu" id="projects-menu">
+        <button id="projects-button" type="button" aria-expanded="false" aria-controls="projects-submenu">projects</button>
+        <div class="submenu" id="projects-submenu">
+          <a href="./commission.html">commission</a>
+          <a href="./projects.html">personal</a>
+        </div>
+      </div>
+      <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">portfolio</a>
+      <a href="./pdf/cv.pdf" target="_blank" rel="noopener noreferrer">cv</a>
+      <button class="shuffle" id="shuffle" type="button">shuffle</button>
+    </nav>
+
+    <section class="wall" id="wall" aria-label="Zufällig zusammengestellte Ausstellungswand" aria-live="polite"></section>
+
+    <footer class="footer">
+      <div class="person">
+        <h1 class="name"><a href="https://www.instagram.com/fabian.markus/" target="_blank" rel="noopener noreferrer">fabian wachter</a></h1>
+        <p class="contact">
+          <a href="tel:+491741870290">00491741870290</a><br>
+          <a href="mailto:mail@fabianwachter.de">mail@fabianwachter.de</a>
+        </p>
+      </div>
+      <a class="back" href="./index.html">back</a>
+    </footer>
+  </main>
+
+  <script>
+    const descriptions = [
+      ["reykjavík harbour 1", "reykjavík harbour 2"],
+      ["indomaret 1", "indomaret 2"],
+      ["sukapura 1", "sukapura 2"],
+      ["enclave shelf 1", "enclave shelf 2"],
+      ["place de la concorde", "rue de rivoli"],
+      ["ourcq jaures housing, lacaton & vassal", "louvre lens, sanaa"],
+      ["am lokdepot, robertneun", "am lokdepot, robertneun"],
+      ["gleisdreieck", "u2"],
+      ["bromo caldera 1", "bromo caldera 2"],
+      ["sabrett hotdogs", "metropolitan transportation authority"]
+    ];
+
+    const works = [];
+    for (let i = 1; i <= 21; i++) works.push({ file: `iceland-${i}`, title: `iceland-${i}` });
+    for (let i = 1; i <= 26; i++) works.push({ file: `paris-${i}`, title: `paris-${i}` });
+    for (let i = 1; i <= 13; i++) {
+      for (let side = 1; side <= 2; side++) {
+        works.push({
+          file: `foto-${i}.${side}`,
+          title: descriptions[i - 1]?.[side - 1] || `foto-${i}.${side}`
+        });
+      }
+    }
+
+    const extensions = [".JPG", ".jpg", ".jpeg", ".png", ".webp"];
+    const wall = document.getElementById("wall");
+
+    function randomInteger(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffleArray(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function setImageSource(image, work, extensionIndex = 0) {
+      if (extensionIndex >= extensions.length) {
+        image.closest(".artwork")?.remove();
+        return;
+      }
+      image.onerror = () => setImageSource(image, work, extensionIndex + 1);
+      image.src = `./images/${work.file}${extensions[extensionIndex]}`;
+    }
+
+    function makeArtwork(work, index) {
+      const figure = document.createElement("figure");
+      const caption = document.createElement("figcaption");
+      const image = document.createElement("img");
+      const mobile = window.matchMedia("(max-width: 600px)").matches;
+      const maxColumns = mobile ? 3 : 4;
+
+      figure.className = "artwork";
+      figure.tabIndex = 0;
+      figure.style.gridColumn = `span ${randomInteger(mobile ? 1 : 2, maxColumns)}`;
+      figure.style.gridRow = `span ${randomInteger(1, mobile ? 2 : 3)}`;
+      figure.setAttribute("aria-label", work.title);
+      caption.textContent = work.title;
+      image.alt = work.title;
+      image.loading = index < 8 ? "eager" : "lazy";
+      image.draggable = false;
+
+      figure.append(caption, image);
+      setImageSource(image, work);
+      return figure;
+    }
+
+    function createWall() {
+      const selected = shuffleArray(works).slice(0, randomInteger(6, 12));
+      wall.replaceChildren(...selected.map(makeArtwork));
+    }
+
+    document.getElementById("shuffle").addEventListener("click", createWall);
+
+    const projectsMenu = document.getElementById("projects-menu");
+    const projectsButton = document.getElementById("projects-button");
+    projectsMenu.addEventListener("mouseenter", () => projectsButton.setAttribute("aria-expanded", "true"));
+    projectsMenu.addEventListener("mouseleave", () => projectsButton.setAttribute("aria-expanded", "false"));
+    projectsMenu.addEventListener("focusin", () => projectsButton.setAttribute("aria-expanded", "true"));
+    projectsMenu.addEventListener("focusout", (event) => {
+      if (!projectsMenu.contains(event.relatedTarget)) projectsButton.setAttribute("aria-expanded", "false");
+    });
+
+    createWall();
+  </script>
+</body>
+</html>
