@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -45,7 +44,8 @@
 
     .navigation a,
     .navigation button,
-    .shuffle {
+    .shuffle,
+    .exhibition {
       color: inherit;
       font: inherit;
       text-decoration: none;
@@ -53,7 +53,8 @@
 
     .navigation a:hover,
     .navigation button:hover,
-    .shuffle:hover {
+    .shuffle:hover,
+    .exhibition:hover {
       text-decoration: none;
     }
 
@@ -62,6 +63,10 @@
       border: 0;
       background: none;
       cursor: pointer;
+    }
+
+    .navigation .shuffle {
+      margin-left: auto;
     }
 
     .projects-menu {
@@ -77,6 +82,16 @@
       gap: 8px;
       padding-top: 8px;
       white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .projects-menu:hover .submenu,
+    .projects-menu:focus-within .submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     /* Bildpaare */
@@ -155,7 +170,8 @@
       line-height: 1.4;
     }
 
-    .shuffle {
+    .shuffle,
+    .exhibition {
       flex: 0 0 auto;
       margin: 0;
       padding: 0;
@@ -232,18 +248,17 @@
 
     <nav class="navigation" aria-label="Navigation">
 
-      <div class="projects-menu">
+      <div class="projects-menu" id="projects-menu">
         <button
           id="projects-button"
           type="button"
           aria-expanded="false"
           aria-controls="projects-submenu"
-          onclick="toggleProjects()"
         >
           projects
         </button>
 
-        <div class="submenu" id="projects-submenu" hidden>
+        <div class="submenu" id="projects-submenu">
           <a href="./commission.html">commission</a>
           <a href="./projects.html">personal</a>
         </div>
@@ -256,6 +271,10 @@
       <a href="./pdf/cv.pdf" target="_blank" rel="noopener noreferrer">
         cv
       </a>
+
+      <button class="shuffle" type="button" onclick="shufflePhotos()">
+        shuffle
+      </button>
 
     </nav>
 
@@ -302,9 +321,7 @@
         </p>
       </div>
 
-      <button class="shuffle" type="button" onclick="shufflePhotos()">
-        shuffle
-      </button>
+      <a class="exhibition" href="./exhibition.html">exhibition</a>
 
     </footer>
 
@@ -320,21 +337,33 @@
     }
 
 
-    // Projects-Untermenü öffnen und schließen
+    // Projects-Untermenü bei Hover und Tastaturfokus öffnen
 
-    function toggleProjects() {
-      const button = document.getElementById("projects-button");
-      const submenu = document.getElementById("projects-submenu");
-      const isOpen = button.getAttribute("aria-expanded") === "true";
+    const projectsMenu = document.getElementById("projects-menu");
+    const projectsButton = document.getElementById("projects-button");
 
-      button.setAttribute("aria-expanded", String(!isOpen));
-      submenu.hidden = isOpen;
-    }
+    projectsMenu.addEventListener("mouseenter", () => {
+      projectsButton.setAttribute("aria-expanded", "true");
+    });
+
+    projectsMenu.addEventListener("mouseleave", () => {
+      projectsButton.setAttribute("aria-expanded", "false");
+    });
+
+    projectsMenu.addEventListener("focusin", () => {
+      projectsButton.setAttribute("aria-expanded", "true");
+    });
+
+    projectsMenu.addEventListener("focusout", (event) => {
+      if (!projectsMenu.contains(event.relatedTarget)) {
+        projectsButton.setAttribute("aria-expanded", "false");
+      }
+    });
 
 
     // Anzahl der vorhandenen Bildpaare
 
-    const anzahlBildpaare = 10;
+    const anzahlBildpaare = 13;
 
 
     // Bildpaare automatisch anhand der Dateinamen erstellen
@@ -413,6 +442,24 @@
       [
         "sabrett hotdogs",
         "metropolitan transportation authority"
+      ],
+
+      // Bildpaar 11
+      [
+        "",
+        ""
+      ],
+
+      // Bildpaar 12
+      [
+        "",
+        ""
+      ],
+
+      // Bildpaar 13
+      [
+        "",
+        ""
       ]
 
     ];
