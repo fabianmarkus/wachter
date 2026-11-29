@@ -205,6 +205,14 @@
     /* Mobile Darstellung */
 
     @media (max-width: 600px) {
+      body {
+        min-height: 100svh;
+      }
+
+      .container {
+        min-height: calc(100svh - 48px);
+      }
+
       .navigation {
         gap: 20px;
       }
@@ -219,6 +227,10 @@
 
       .footer {
         gap: 16px;
+        width: calc(100% + 32px);
+        margin-left: -16px;
+        padding-right: env(safe-area-inset-right);
+        padding-left: env(safe-area-inset-left);
       }
 
       .name {
