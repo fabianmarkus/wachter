@@ -6,58 +6,51 @@
   <title>Exhibition — fabian wachter</title>
   <style>
     * { box-sizing: border-box; }
-
+    html { overflow: hidden; }
     body {
-      min-height: 100vh;
-      min-height: 100svh;
+      height: 100vh;
+      height: 100dvh;
       margin: 0;
-      padding: 24px clamp(16px, 3vw, 40px);
+      padding: max(24px, env(safe-area-inset-top))
+               max(clamp(16px, 3vw, 40px), env(safe-area-inset-right))
+               max(24px, env(safe-area-inset-bottom))
+               max(clamp(16px, 3vw, 40px), env(safe-area-inset-left));
+      overflow: hidden;
       background: #fff;
       color: #111;
       font-family: "Avenir Medium", Avenir, "Avenir Next", sans-serif;
       font-size: 16px;
       font-weight: 500;
     }
-
     .page {
-      display: flex;
-      flex-direction: column;
-      min-height: calc(100vh - 48px);
-      min-height: calc(100svh - 48px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100%;
+      min-width: 0;
     }
-
-    .navigation,
-    .navigation a,
-    .navigation button,
-    .back {
+    .navigation, .navigation a, .navigation button, .back {
       color: inherit;
       font: inherit;
       text-decoration: none;
     }
-
     .navigation {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: flex-start;
       gap: 32px;
-      width: calc(100% + clamp(16px, 3vw, 40px));
-      margin: 0 calc(-1 * clamp(16px, 3vw, 40px)) 0 0;
-      padding: 0;
+      width: 100%;
+      min-width: 0;
     }
-
-    .navigation button,
-    .shuffle {
+    .navigation button {
       margin: 0;
       padding: 0;
       border: 0;
       background: none;
       cursor: pointer;
     }
-
-    .shuffle { margin-left: auto; }
+    .navigation .shuffle { margin-left: auto; flex: 0 0 auto; }
     .projects-menu { position: relative; }
-
     .submenu {
       position: absolute;
       top: 100%;
@@ -65,141 +58,232 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding-top: 8px;
+      padding: 8px 8px 8px 0;
       white-space: nowrap;
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
+      background: #fff;
     }
-
     .projects-menu:hover .submenu,
     .projects-menu:focus-within .submenu {
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
     }
-
+    /* Zusätzlicher Weißraum innerhalb der Ausstellungsfläche. */
     .wall {
-      display: grid;
-      flex: 1 0 auto;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-auto-rows: clamp(58px, 7vw, 112px);
-      grid-auto-flow: dense;
-      align-content: center;
-      align-items: center;
-      justify-items: center;
-      gap: clamp(14px, 2.5vw, 32px);
-      width: 100%;
-      padding: 28px 0;
-    }
-
-    .artwork {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      width: 100%;
-      height: 100%;
       min-width: 0;
       min-height: 0;
+      margin: clamp(18px, 4vh, 44px) clamp(10px, 3vw, 40px);
+    }
+    .artwork {
+      position: absolute;
       margin: 0;
       padding: 0;
-      background: transparent;
-      border: 0;
-      box-shadow: none;
-      transform: translateY(var(--vertical-shift, 0px));
     }
-
+    .artwork button {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
     .artwork img {
       display: block;
       width: 100%;
       height: 100%;
-      min-height: 0;
       object-fit: contain;
     }
-
+    /* Titel sitzt an der tatsächlichen Bildkante. */
+    .artwork figcaption, .caption-probe {
+      margin: 0;
+      padding: 0;
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 12px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
     .artwork figcaption {
       position: absolute;
-      bottom: calc(100% + 5px);
+      bottom: calc(100% + 3px);
       left: 0;
-      z-index: 1;
-      max-width: min(220px, 70vw);
-      padding: 2px 4px;
-      background: rgb(255 255 255 / 92%);
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 1.25;
-      text-align: left;
+      width: 100%;
       visibility: hidden;
-      opacity: 0;
-      transition: opacity 120ms ease;
       pointer-events: none;
     }
-
-    .artwork:hover figcaption,
-    .artwork:focus figcaption {
-      visibility: visible;
-      opacity: 1;
+    @media (hover: hover) and (pointer: fine) {
+      .artwork:hover figcaption { visibility: visible; }
     }
-
+    .artwork:has(button:focus-visible) figcaption,
+    .artwork.show-title figcaption { visibility: visible; }
+    .caption-probe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
     .footer {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 24px;
       padding: 14px 0 0;
+      min-width: 0;
     }
-
+    .person { min-width: 0; }
     .name {
       margin: 0 0 14px;
       font-size: 32px;
       font-weight: 500;
       line-height: 1.2;
     }
-
-    .name a,
-    .contact a,
-    .back {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .contact { margin: 0; line-height: 1.4; }
+    .name a, .contact a, .back { color: inherit; text-decoration: none; }
+    .contact { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
     .back { flex: 0 0 auto; }
-
-    @media (max-width: 600px) {
+    .wall-message { margin: 0; font-size: 12px; }
+    @media (max-width: 600px), (pointer: coarse) and (max-width: 950px) {
       body {
         padding-top: max(16px, env(safe-area-inset-top));
         padding-right: max(16px, env(safe-area-inset-right));
         padding-bottom: max(16px, env(safe-area-inset-bottom));
         padding-left: max(16px, env(safe-area-inset-left));
       }
-
-      .page { min-height: calc(100svh - 32px); }
-      .navigation {
-        gap: 20px;
-        width: calc(100% + max(16px, env(safe-area-inset-right)));
-        margin-right: calc(-1 * max(16px, env(safe-area-inset-right)));
-      }
-      .wall {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-auto-rows: 68px;
-        gap: 16px 10px;
-        align-content: start;
-        padding: 40px 0;
-      }
-
-      .artwork figcaption {
-        display: none;
-      }
-
-      .artwork { padding: 0; }
+      .navigation { gap: clamp(8px, 4vw, 20px); }
+      .wall { margin: 24px 8px; }
       .footer { gap: 16px; }
       .name { font-size: 28px; }
     }
+    @media (max-width: 350px) {
+      body { font-size: 14px; }
+      .name { font-size: 24px; }
+      .navigation { gap: 8px; }
+    }
+    @media (max-height: 450px) {
+      body { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+      .wall { margin-top: 8px; margin-bottom: 8px; }
+      .footer { padding-top: 4px; }
+      .name { font-size: 22px; margin-bottom: 4px; }
+      .contact { font-size: 13px; }
+    }
+    @media (max-height: 230px) {
+      .name { font-size: 16px; margin-bottom: 0; }
+      .wall { margin-top: 2px; margin-bottom: 2px; }
+    }
+    /* Fullscreen-Modus aus iceland.html. */
+    .bild-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      overflow: hidden;
+      font: inherit;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px clamp(16px, 3vw, 40px);
+      padding: max(24px, env(safe-area-inset-top))
+               max(clamp(16px, 3vw, 40px), env(safe-area-inset-right))
+               max(24px, env(safe-area-inset-bottom))
+               max(clamp(16px, 3vw, 40px), env(safe-area-inset-left));
+      background: rgba(0, 0, 0, 0.92);
+      color: #ffffff;
+    }
 
-    @media (prefers-reduced-motion: reduce) {
-      .artwork figcaption { transition: none; }
+    .bild-overlay[open] {
+      display: flex;
+    }
+
+    .bild-overlay-kopfzeile {
+      display: flex;
+      flex: 0 0 auto;
+      align-self: center;
+      width: var(--overlay-bildbreite, 100%);
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .bild-overlay-zaehler,
+    .bild-overlay-werktitel {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .bild-overlay-werktitel {
+      text-align: right;
+    }
+
+    .bild-overlay-bildbereich {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      touch-action: pan-y;
+    }
+
+    .bild-overlay-bildbereich img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .bild-overlay-fusszeile {
+      display: flex;
+      flex: 0 0 auto;
+      align-self: center;
+      width: var(--overlay-bildbreite, 100%);
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .bild-overlay-projekttitel {
+      margin: 0;
+      font-size: 32px;
+    }
+
+    .bild-overlay-schliessen {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 16px;
+      cursor: pointer !important;
+    }
+
+    /* Dialog ohne zusätzlichen Hintergrund; Iceland-Deckkraft bleibt erhalten. */
+    .bild-overlay::backdrop { background: transparent; }
+    .bild-overlay, .bild-overlay * { cursor: default !important; }
+    .bild-overlay .bild-overlay-schliessen { cursor: pointer !important; }
+    .bild-overlay-kopfzeile, .bild-overlay-fusszeile { max-width: 100%; }
+    .bild-overlay-werktitel { min-width: 0; overflow-wrap: anywhere; }
+    .bild-overlay-zaehler, .bild-overlay-schliessen { flex-shrink: 0; }
+    /* Nur bei sehr schmalen Bildern: Schrift innerhalb der Bildbreite halten. */
+    .bild-overlay-projekttitel {
+      min-width: 0;
+      font-size: clamp(12px, calc((var(--overlay-bildbreite, 300px) - 65px) / 4.7), 32px);
+      overflow-wrap: anywhere;
+    }
+    @media (max-height: 350px) {
+      .bild-overlay { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
     }
   </style>
 </head>
@@ -231,6 +315,27 @@
       <a class="back" href="./index.html">back</a>
     </footer>
   </main>
+
+  <!-- Fullscreen-Modus aus iceland.html. -->
+  <dialog class="bild-overlay" id="fullscreen" aria-label="Ausstellung in Vollbildansicht">
+
+    <div class="bild-overlay-kopfzeile">
+      <p class="bild-overlay-zaehler" id="bildOverlayZaehler" aria-live="polite"></p>
+      <p class="bild-overlay-werktitel" id="bildOverlayWerktitel"></p>
+    </div>
+
+    <div class="bild-overlay-bildbereich" id="bildOverlayBildbereich">
+      <img id="bildOverlayFoto" alt="" draggable="false">
+    </div>
+
+    <div class="bild-overlay-fusszeile">
+      <p class="bild-overlay-projekttitel" aria-hidden="true">&nbsp;</p>
+      <button class="bild-overlay-schliessen" id="bildOverlaySchliessen" type="button">
+        back
+      </button>
+    </div>
+
+  </dialog>
 
   <script>
     const descriptions = [
@@ -274,50 +379,324 @@
       return result;
     }
 
-    function setImageSource(image, work, extensionIndex = 0) {
-      if (extensionIndex >= extensions.length) {
-        image.closest(".artwork")?.remove();
-        return;
-      }
-      image.onerror = () => setImageSource(image, work, extensionIndex + 1);
-      image.src = `./images/${work.file}${extensions[extensionIndex]}`;
+    // Einstellungen: Anzahl, Weißraum (CSS), Mindestabstände und Größen.
+    const settings = {
+      desktop: { min: 5, max: 7, gap: 16, mainArea: [0.19, 0.27], smallArea: [0.035, 0.075], mainWidth: 0.65, mainHeight: 0.72 },
+      mobile: { min: 3, max: 4, gap: 10, mainArea: [0.23, 0.33], smallArea: [0.045, 0.085], mainWidth: 0.84, mainHeight: 0.62 }
+    };
+    const mobileQuery = matchMedia("(max-width: 600px), (pointer: coarse) and (max-width: 950px)");
+    const touchQuery = matchMedia("(hover: none), (pointer: coarse)");
+    const cache = new Map();
+    let selection = [];
+    let displayed = [];
+    let desktopCount = 6;
+    let mobileCount = 3;
+    let generation = 0;
+    let resizeFrame = 0;
+    let lastSize = "";
+
+    // Dateiendungen wie bisher durchprobieren, tatsächliches Bildformat merken.
+    function loadWork(work) {
+      if (cache.has(work.file)) return cache.get(work.file);
+      const promise = new Promise(resolve => {
+        const image = new Image();
+        let index = 0;
+        image.onload = () => resolve({ ...work, src: image.getAttribute("src"), ratio: image.naturalWidth / image.naturalHeight });
+        image.onerror = () => {
+          index++;
+          if (index >= extensions.length) resolve(null);
+          else image.src = `./images/${work.file}${extensions[index]}`;
+        };
+        image.src = `./images/${work.file}${extensions[index]}`;
+      });
+      cache.set(work.file, promise);
+      return promise;
     }
 
-    function makeArtwork(work, index, focusIndexes, mobile) {
+    function fitImage(area, ratio, maxWidth, maxHeight) {
+      let w = Math.sqrt(area * ratio);
+      let h = w / ratio;
+      const factor = Math.min(1, maxWidth / w, maxHeight / h);
+      return { w: w * factor, h: h * factor };
+    }
+
+    function makeSizes(items, W, H, config, scale) {
+      const main = fitImage(W * H * (config.mainArea[0] + items[0].mainWeight * (config.mainArea[1] - config.mainArea[0])), items[0].ratio,
+                            W * config.mainWidth, H * config.mainHeight);
+      return items.map((work, index) => {
+        const size = index === 0 ? main : fitImage(
+          Math.min(W * H * (config.smallArea[0] + work.smallWeight * (config.smallArea[1] - config.smallArea[0])), main.w * main.h * 0.40),
+          work.ratio, W * 0.43, H * 0.44
+        );
+        return { work, w: size.w * scale, h: size.h * scale };
+      });
+    }
+
+    // Kollisionsprüfung bezieht die vollständige Titelfläche mit ein.
+    function overlaps(a, b, gap) {
+      return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x &&
+             a.y < b.y + b.totalH + gap && a.y + a.totalH + gap > b.y;
+    }
+
+    function tryPlacement(sizes, W, H, gap) {
+      const ordered = [...sizes].sort((a, b) => b.w * b.totalH - a.w * a.totalH);
+      const placed = [];
+      for (const size of ordered) {
+        const maxX = W - size.w;
+        const maxY = H - size.totalH;
+        if (maxX < 0 || maxY < 0) return null;
+        let found = null;
+        // Zufällige Positionen; nie eine überlappende Position akzeptieren.
+        for (let attempt = 0; attempt < 160; attempt++) {
+          const box = { ...size, x: Math.random() * maxX, y: Math.random() * maxY };
+          if (!placed.some(other => overlaps(box, other, gap))) { found = box; break; }
+        }
+        if (!found) return null;
+        placed.push(found);
+      }
+      return placed;
+    }
+
+    function pack(items, W, H, config) {
+      if (!items.length || W < 1 || H < 1) return [];
+      const probe = document.createElement("div");
+      probe.className = "caption-probe";
+      probe.setAttribute("aria-hidden", "true");
+      wall.append(probe);
+      let answer = [];
+      try {
+        // Erst neu anordnen, dann verkleinern, zuletzt bei Platzmangel reduzieren.
+        for (let count = items.length; count > 0; count--) {
+          for (const scale of [1, 0.90, 0.80, 0.70, 0.60, 0.48, 0.36, 0.25]) {
+            const sizes = makeSizes(items.slice(0, count), W, H, config, scale);
+            if (sizes.some(s => s.w < 18 || s.h < 18)) continue;
+            for (const size of sizes) {
+              probe.style.width = `${size.w}px`;
+              probe.textContent = size.work.title;
+              size.captionH = Math.ceil(probe.getBoundingClientRect().height) + 3;
+              size.totalH = size.h + size.captionH;
+            }
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const result = tryPlacement(sizes, W, H, config.gap);
+              if (result) { answer = result; return answer; }
+            }
+          }
+        }
+        return answer;
+      } finally { probe.remove(); }
+    }
+
+    function clearTitles(except = null) {
+      wall.querySelectorAll(".show-title").forEach(figure => {
+        if (figure !== except) figure.classList.remove("show-title");
+      });
+    }
+
+    function makeArtwork(box) {
       const figure = document.createElement("figure");
       const caption = document.createElement("figcaption");
+      const button = document.createElement("button");
       const image = document.createElement("img");
-      const isFocus = focusIndexes.has(index);
-
       figure.className = "artwork";
-      if (isFocus) figure.classList.add("is-focus");
-      figure.tabIndex = 0;
-      const columnSpan = isFocus
-        ? randomInteger(mobile ? 3 : 5, mobile ? 4 : 6)
-        : randomInteger(mobile ? 1 : 2, mobile ? 2 : 3);
-      figure.style.gridColumn = `span ${columnSpan}`;
-      figure.style.gridRow = `span ${randomInteger(isFocus ? 3 : 1, isFocus ? 5 : (mobile ? 2 : 3))}`;
-      figure.style.setProperty("--vertical-shift", `${randomInteger(mobile ? -26 : -72, mobile ? 42 : 72)}px`);
-      figure.setAttribute("aria-label", work.title);
-      caption.textContent = work.title;
-      image.alt = work.title;
-      image.loading = index < 8 ? "eager" : "lazy";
+      if (box.work === selection[0]) figure.classList.add("is-focus");
+      figure.style.left = `${box.x}px`;
+      figure.style.top = `${box.y + box.captionH}px`;
+      figure.style.width = `${box.w}px`;
+      figure.style.height = `${box.h}px`;
+      caption.textContent = box.work.title;
+      caption.setAttribute("aria-hidden", "true");
+      button.type = "button";
+      button.setAttribute("aria-label", `${box.work.title} – Vollbild öffnen`);
+      image.alt = box.work.title;
+      image.src = box.work.src;
       image.draggable = false;
-
-      figure.append(caption, image);
-      setImageSource(image, work);
+      button.append(image);
+      figure.append(caption, button);
+      button.addEventListener("click", event => {
+        // Touch: erstes Antippen zeigt Titel, zweites öffnet die Slideshow.
+        // Tastatur und Maus öffnen direkt.
+        if ((event.pointerType === "touch" || (touchQuery.matches && event.detail !== 0)) && !figure.classList.contains("show-title")) {
+          clearTitles(figure);
+          figure.classList.add("show-title");
+          return;
+        }
+        openFullscreen(box.work, button);
+      });
       return figure;
     }
 
-    function createWall() {
-      const selected = shuffleArray(works).slice(0, randomInteger(6, 12));
-      const mobile = window.matchMedia("(max-width: 600px)").matches;
-      const focusCount = randomInteger(1, 2);
-      const focusIndexes = new Set(shuffleArray(selected.map((_, index) => index)).slice(0, focusCount));
-      wall.replaceChildren(...selected.map((work, index) => makeArtwork(work, index, focusIndexes, mobile)));
+    function renderWall() {
+      if (fullscreen.open) return;
+      const W = Math.floor(wall.getBoundingClientRect().width);
+      const H = Math.floor(wall.getBoundingClientRect().height);
+      const mobile = mobileQuery.matches;
+      const config = mobile ? settings.mobile : settings.desktop;
+      lastSize = `${W}:${H}:${mobile}`;
+      const boxes = pack(selection.slice(0, mobile ? mobileCount : desktopCount), W, H, config);
+      // Lesereihenfolge: von oben nach unten, bei gleicher Höhe von links nach rechts.
+      boxes.sort((a, b) => a.y - b.y || a.x - b.x);
+      displayed = boxes.map(box => box.work);
+      wall.replaceChildren(...boxes.map(makeArtwork));
+      if (!selection.length && W > 80 && H > 24) {
+        const message = document.createElement("p");
+        message.className = "wall-message";
+        message.textContent = "no images found";
+        wall.append(message);
+      }
+    }
+
+    async function createWall() {
+      const request = ++generation;
+      desktopCount = randomInteger(settings.desktop.min, settings.desktop.max);
+      mobileCount = randomInteger(settings.mobile.min, settings.mobile.max);
+      const candidates = shuffleArray(works);
+      const loaded = [];
+      wall.setAttribute("aria-busy", "true");
+      // In kleinen Gruppen laden; fehlende Bilder durch andere ersetzen.
+      for (let i = 0; i < candidates.length && loaded.length < desktopCount; i += desktopCount) {
+        const batch = await Promise.all(candidates.slice(i, i + desktopCount).map(loadWork));
+        if (request !== generation) return;
+        loaded.push(...batch.filter(Boolean));
+      }
+      if (request !== generation) return;
+      // Ein Shuffle, der unmittelbar vor dem Öffnen gestartet wurde, soll die
+      // aktuelle Ausstellung nicht unter einer geöffneten Slideshow austauschen.
+      if (fullscreen.open) { wall.removeAttribute("aria-busy"); return; }
+      selection = loaded.slice(0, desktopCount).map(work => ({
+        ...work,
+        mainWeight: Math.random(),
+        smallWeight: Math.random()
+      }));
+      renderWall();
+      wall.removeAttribute("aria-busy");
     }
 
     document.getElementById("shuffle").addEventListener("click", createWall);
+    wall.addEventListener("click", event => {
+      if (!event.target.closest(".artwork")) clearTitles();
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!event.target.closest(".artwork")) clearTitles();
+    });
+
+    function scheduleLayout() {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        const size = `${Math.floor(wall.getBoundingClientRect().width)}:${Math.floor(wall.getBoundingClientRect().height)}:${mobileQuery.matches}`;
+        if (selection.length && size !== lastSize && !fullscreen.open) renderWall();
+      });
+    }
+    new ResizeObserver(scheduleLayout).observe(wall);
+    mobileQuery.addEventListener("change", scheduleLayout);
+    document.fonts?.ready.then(scheduleLayout);
+
+    // Iceland-Fullscreen: nur die aktuell sichtbaren Werke.
+    const fullscreen = document.getElementById("fullscreen");
+    const overlayFoto = document.getElementById("bildOverlayFoto");
+    const overlayWerktitel = document.getElementById("bildOverlayWerktitel");
+    const overlayZaehler = document.getElementById("bildOverlayZaehler");
+    const overlayBildbereich = document.getElementById("bildOverlayBildbereich");
+    const overlaySchliessen = document.getElementById("bildOverlaySchliessen");
+    let slides = [];
+    let aktuellerIndex = 0;
+    let opener = null;
+    let touchStart = null;
+    let lastSwipe = -Infinity;
+    let widthFrame = 0;
+
+    function aktualisiereOverlayBreite() {
+      if (!fullscreen.open) return;
+      const bildbreite = overlayFoto.getBoundingClientRect().width;
+      if (bildbreite > 0) {
+        fullscreen.style.setProperty("--overlay-bildbreite", `${bildbreite}px`);
+      }
+    }
+
+    function scheduleOverlayBreite() {
+      cancelAnimationFrame(widthFrame);
+      widthFrame = requestAnimationFrame(aktualisiereOverlayBreite);
+    }
+
+    function zeigeBild(index) {
+      if (!slides.length) return;
+      aktuellerIndex = (index + slides.length) % slides.length;
+      const bild = slides[aktuellerIndex];
+      overlayFoto.src = bild.src;
+      overlayFoto.alt = bild.title;
+      overlayZaehler.textContent = `${aktuellerIndex + 1}/${slides.length}`;
+      overlayWerktitel.textContent = bild.title;
+      aktualisiereOverlayBreite();
+      scheduleOverlayBreite();
+    }
+
+    function openFullscreen(work, button) {
+      if (fullscreen.open) return;
+      slides = [...displayed];
+      const index = slides.indexOf(work);
+      if (index < 0) return;
+      opener = button;
+      lastSwipe = -Infinity;
+      fullscreen.style.removeProperty("--overlay-bildbreite");
+      zeigeBild(index);
+      fullscreen.showModal();
+      aktualisiereOverlayBreite();
+      scheduleOverlayBreite();
+    }
+
+    function schliesseOverlay() {
+      if (fullscreen.open) fullscreen.close();
+    }
+
+    overlayFoto.addEventListener("load", scheduleOverlayBreite);
+    window.addEventListener("resize", scheduleOverlayBreite);
+    new ResizeObserver(scheduleOverlayBreite).observe(overlayFoto);
+    overlaySchliessen.addEventListener("click", schliesseOverlay);
+
+    // Wie in Iceland: Klick auf das Bild schließt; daneben wird geblättert.
+    overlayBildbereich.addEventListener("click", event => {
+      if (performance.now() - lastSwipe < 500) return;
+      if (event.target === overlayFoto) {
+        schliesseOverlay();
+        return;
+      }
+      const bildRechteck = overlayFoto.getBoundingClientRect();
+      if (event.clientX < bildRechteck.left) zeigeBild(aktuellerIndex - 1);
+      else if (event.clientX > bildRechteck.right) zeigeBild(aktuellerIndex + 1);
+    });
+
+    // Wischen wechselt das Werk, ohne einen nachfolgenden Klick auszulösen.
+    overlayBildbereich.addEventListener("touchstart", event => {
+      const touch = event.changedTouches[0];
+      touchStart = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    overlayBildbereich.addEventListener("touchend", event => {
+      if (!touchStart) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStart.x;
+      const dy = touch.clientY - touchStart.y;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (event.cancelable) event.preventDefault();
+        lastSwipe = performance.now();
+        zeigeBild(aktuellerIndex + (dx < 0 ? 1 : -1));
+      }
+      touchStart = null;
+    }, { passive: false });
+    overlayBildbereich.addEventListener("touchcancel", () => { touchStart = null; });
+
+    fullscreen.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        zeigeBild(aktuellerIndex + (event.key === "ArrowLeft" ? -1 : 1));
+      }
+      // Escape wird durch das native Dialog-Element behandelt.
+    });
+    fullscreen.addEventListener("close", () => {
+      clearTitles();
+      opener?.focus({ preventScroll: true });
+      opener = null;
+      touchStart = null;
+      scheduleLayout();
+    });
 
     const projectsMenu = document.getElementById("projects-menu");
     const projectsButton = document.getElementById("projects-button");
