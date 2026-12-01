@@ -76,7 +76,7 @@
       position: relative;
       min-width: 0;
       min-height: 0;
-      margin: clamp(18px, 4vh, 44px) clamp(10px, 3vw, 40px);
+      margin: clamp(32px, 7vh, 72px) clamp(24px, 6vw, 72px);
     }
     .artwork {
       position: absolute;
@@ -318,7 +318,6 @@
 
   <!-- Fullscreen-Modus aus iceland.html. -->
   <dialog class="bild-overlay" id="fullscreen" aria-label="Ausstellung in Vollbildansicht">
-
     <div class="bild-overlay-kopfzeile">
       <p class="bild-overlay-zaehler" id="bildOverlayZaehler" aria-live="polite"></p>
       <p class="bild-overlay-werktitel" id="bildOverlayWerktitel"></p>
@@ -334,7 +333,6 @@
         back
       </button>
     </div>
-
   </dialog>
 
   <script>
@@ -381,8 +379,16 @@
 
     // Einstellungen: Anzahl, Weißraum (CSS), Mindestabstände und Größen.
     const settings = {
-      desktop: { min: 5, max: 7, tinyMin: 1, tinyMax: 2, gap: 16, mainArea: [0.19, 0.27], smallArea: [0.035, 0.075], tinyArea: [0.006, 0.014], mainWidth: 0.65, mainHeight: 0.72 },
-      mobile: { min: 3, max: 4, tinyMin: 1, tinyMax: 1, gap: 10, mainArea: [0.23, 0.33], smallArea: [0.045, 0.085], tinyArea: [0.012, 0.024], mainWidth: 0.84, mainHeight: 0.62 }
+      desktop: {
+        min: 3, max: 5, tinyMin: 1, tinyMax: 2, gap: 16,
+        mainArea: [0.19, 0.27], smallArea: [0.035, 0.075],
+        tinyArea: [0.006, 0.014], mainWidth: 0.65, mainHeight: 0.72
+      },
+      mobile: {
+        min: 3, max: 4, tinyMin: 1, tinyMax: 1, gap: 10,
+        mainArea: [0.23, 0.33], smallArea: [0.045, 0.085],
+        tinyArea: [0.012, 0.024], mainWidth: 0.84, mainHeight: 0.62
+      }
     };
     const mobileQuery = matchMedia("(max-width: 600px), (pointer: coarse) and (max-width: 950px)");
     const touchQuery = matchMedia("(hover: none), (pointer: coarse)");
@@ -403,7 +409,11 @@
       const promise = new Promise(resolve => {
         const image = new Image();
         let index = 0;
-        image.onload = () => resolve({ ...work, src: image.getAttribute("src"), ratio: image.naturalWidth / image.naturalHeight });
+        image.onload = () => resolve({
+          ...work,
+          src: image.getAttribute("src"),
+          ratio: image.naturalWidth / image.naturalHeight
+        });
         image.onerror = () => {
           index++;
           if (index >= extensions.length) resolve(null);
@@ -423,16 +433,26 @@
     }
 
     function makeSizes(items, W, H, config, scale) {
-      const main = fitImage(W * H * (config.mainArea[0] + items[0].mainWeight * (config.mainArea[1] - config.mainArea[0])), items[0].ratio,
-                            W * config.mainWidth, H * config.mainHeight);
+      const main = fitImage(
+        W * H * (config.mainArea[0] + items[0].mainWeight * (config.mainArea[1] - config.mainArea[0])),
+        items[0].ratio,
+        W * config.mainWidth,
+        H * config.mainHeight
+      );
+
       return items.map((work, index) => {
         // Hauptwerk und Miniaturen zuerst: Bei Platzmangel entfallen zunächst
         // reguläre Nebenwerke. Die Miniaturen bleiben vollwertige Slides.
         const tiny = index > 0 && index <= config.tinyCount;
         const range = tiny ? config.tinyArea : config.smallArea;
         const size = index === 0 ? main : fitImage(
-          Math.min(W * H * (range[0] + work.smallWeight * (range[1] - range[0])), main.w * main.h * (tiny ? 0.10 : 0.40)),
-          work.ratio, W * (tiny ? 0.22 : 0.43), H * (tiny ? 0.24 : 0.44)
+          Math.min(
+            W * H * (range[0] + work.smallWeight * (range[1] - range[0])),
+            main.w * main.h * (tiny ? 0.10 : 0.40)
+          ),
+          work.ratio,
+          W * (tiny ? 0.22 : 0.43),
+          H * (tiny ? 0.24 : 0.44)
         );
         return { work, tiny, w: size.w * scale, h: size.h * scale };
       });
@@ -445,21 +465,60 @@
     }
 
     function tryPlacement(sizes, W, H, gap) {
-      const ordered = [...sizes].sort((a, b) => b.w * b.totalH - a.w * a.totalH);
+      if (!sizes.length) return [];
+      if (sizes.length < 2) return null;
+
+      // Zwei zufällige Werke für die Randpositionen auswählen.
+      const leftIndex = randomInteger(0, sizes.length - 1);
+      let rightIndex = randomInteger(0, sizes.length - 2);
+      if (rightIndex >= leftIndex) rightIndex++;
+
+      const ordered = [
+        { size: sizes[leftIndex], edge: "left" },
+        { size: sizes[rightIndex], edge: "right" },
+        ...sizes
+          .filter((_, index) => index !== leftIndex && index !== rightIndex)
+          .sort((a, b) => b.w * b.totalH - a.w * a.totalH)
+          .map(size => ({ size, edge: null }))
+      ];
+
       const placed = [];
-      for (const size of ordered) {
+
+      for (const { size, edge } of ordered) {
         const maxX = W - size.w;
         const maxY = H - size.totalH;
         if (maxX < 0 || maxY < 0) return null;
+
         let found = null;
-        // Zufällige Positionen; nie eine überlappende Position akzeptieren.
+        let bestScore = -Infinity;
+
         for (let attempt = 0; attempt < 160; attempt++) {
-          const box = { ...size, x: Math.random() * maxX, y: Math.random() * maxY };
-          if (!placed.some(other => overlaps(box, other, gap))) { found = box; break; }
+          const x = edge === "left" ? 0
+            : edge === "right" ? maxX
+            : Math.random() * maxX;
+
+          const box = { ...size, x, y: Math.random() * maxY };
+          if (placed.some(other => overlaps(box, other, gap))) continue;
+
+          // Gültige Positionen mit möglichst großem Abstand bevorzugen.
+          const score = placed.length
+            ? Math.min(...placed.map(other => {
+                const dx = (box.x + box.w / 2 - other.x - other.w / 2) / W;
+                const dy = (box.y + box.totalH / 2 - other.y - other.totalH / 2) / H;
+                return dx * dx + dy * dy;
+              }))
+            : Math.random();
+
+          if (score > bestScore) {
+            bestScore = score;
+            found = box;
+          }
         }
+
         if (!found) return null;
         placed.push(found);
       }
+
       return placed;
     }
 
@@ -470,26 +529,34 @@
       probe.setAttribute("aria-hidden", "true");
       wall.append(probe);
       let answer = [];
+
       try {
         // Erst neu anordnen, dann verkleinern, zuletzt bei Platzmangel reduzieren.
         for (let count = items.length; count > 0; count--) {
           for (const scale of [1, 0.90, 0.80, 0.70, 0.60, 0.48, 0.36, 0.25]) {
             const sizes = makeSizes(items.slice(0, count), W, H, config, scale);
             if (sizes.some(s => s.w < 18 || s.h < 18)) continue;
+
             for (const size of sizes) {
               probe.style.width = `${size.w}px`;
               probe.textContent = size.work.title;
               size.captionH = Math.ceil(probe.getBoundingClientRect().height) + 3;
               size.totalH = size.h + size.captionH;
             }
+
             for (let attempt = 0; attempt < 12; attempt++) {
               const result = tryPlacement(sizes, W, H, config.gap);
-              if (result) { answer = result; return answer; }
+              if (result) {
+                answer = result;
+                return answer;
+              }
             }
           }
         }
         return answer;
-      } finally { probe.remove(); }
+      } finally {
+        probe.remove();
+      }
     }
 
     function clearTitles(except = null) {
@@ -503,6 +570,7 @@
       const caption = document.createElement("figcaption");
       const button = document.createElement("button");
       const image = document.createElement("img");
+
       figure.className = "artwork";
       if (box.work === selection[0]) figure.classList.add("is-focus");
       if (box.tiny) figure.classList.add("is-tiny");
@@ -519,16 +587,19 @@
       image.draggable = false;
       button.append(image);
       figure.append(caption, button);
+
       button.addEventListener("click", event => {
         // Touch: erstes Antippen zeigt Titel, zweites öffnet die Slideshow.
         // Tastatur und Maus öffnen direkt.
-        if ((event.pointerType === "touch" || (touchQuery.matches && event.detail !== 0)) && !figure.classList.contains("show-title")) {
+        if ((event.pointerType === "touch" || (touchQuery.matches && event.detail !== 0)) &&
+            !figure.classList.contains("show-title")) {
           clearTitles(figure);
           figure.classList.add("show-title");
           return;
         }
         openFullscreen(box.work, button);
       });
+
       return figure;
     }
 
@@ -537,13 +608,18 @@
       const W = Math.floor(wall.getBoundingClientRect().width);
       const H = Math.floor(wall.getBoundingClientRect().height);
       const mobile = mobileQuery.matches;
-      const config = { ...(mobile ? settings.mobile : settings.desktop), tinyCount: mobile ? mobileTinyCount : desktopTinyCount };
+      const config = {
+        ...(mobile ? settings.mobile : settings.desktop),
+        tinyCount: mobile ? mobileTinyCount : desktopTinyCount
+      };
       lastSize = `${W}:${H}:${mobile}`;
       const boxes = pack(selection.slice(0, mobile ? mobileCount : desktopCount), W, H, config);
+
       // Lesereihenfolge: von oben nach unten, bei gleicher Höhe von links nach rechts.
       boxes.sort((a, b) => a.y - b.y || a.x - b.x);
       displayed = boxes.map(box => box.work);
       wall.replaceChildren(...boxes.map(makeArtwork));
+
       if (!selection.length && W > 80 && H > 24) {
         const message = document.createElement("p");
         message.className = "wall-message";
@@ -561,16 +637,22 @@
       const candidates = shuffleArray(works);
       const loaded = [];
       wall.setAttribute("aria-busy", "true");
+
       // In kleinen Gruppen laden; fehlende Bilder durch andere ersetzen.
       for (let i = 0; i < candidates.length && loaded.length < desktopCount; i += desktopCount) {
         const batch = await Promise.all(candidates.slice(i, i + desktopCount).map(loadWork));
         if (request !== generation) return;
         loaded.push(...batch.filter(Boolean));
       }
+
       if (request !== generation) return;
       // Ein Shuffle, der unmittelbar vor dem Öffnen gestartet wurde, soll die
       // aktuelle Ausstellung nicht unter einer geöffneten Slideshow austauschen.
-      if (fullscreen.open) { wall.removeAttribute("aria-busy"); return; }
+      if (fullscreen.open) {
+        wall.removeAttribute("aria-busy");
+        return;
+      }
+
       selection = loaded.slice(0, desktopCount).map(work => ({
         ...work,
         mainWeight: Math.random(),
@@ -595,6 +677,7 @@
         if (selection.length && size !== lastSize && !fullscreen.open) renderWall();
       });
     }
+
     new ResizeObserver(scheduleLayout).observe(wall);
     mobileQuery.addEventListener("change", scheduleLayout);
     document.fonts?.ready.then(scheduleLayout);
@@ -678,6 +761,7 @@
       const touch = event.changedTouches[0];
       touchStart = { x: touch.clientX, y: touch.clientY };
     }, { passive: true });
+
     overlayBildbereich.addEventListener("touchend", event => {
       if (!touchStart) return;
       const touch = event.changedTouches[0];
@@ -690,7 +774,10 @@
       }
       touchStart = null;
     }, { passive: false });
-    overlayBildbereich.addEventListener("touchcancel", () => { touchStart = null; });
+
+    overlayBildbereich.addEventListener("touchcancel", () => {
+      touchStart = null;
+    });
 
     fullscreen.addEventListener("keydown", event => {
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -699,6 +786,7 @@
       }
       // Escape wird durch das native Dialog-Element behandelt.
     });
+
     fullscreen.addEventListener("close", () => {
       clearTitles();
       opener?.focus({ preventScroll: true });
@@ -712,8 +800,10 @@
     projectsMenu.addEventListener("mouseenter", () => projectsButton.setAttribute("aria-expanded", "true"));
     projectsMenu.addEventListener("mouseleave", () => projectsButton.setAttribute("aria-expanded", "false"));
     projectsMenu.addEventListener("focusin", () => projectsButton.setAttribute("aria-expanded", "true"));
-    projectsMenu.addEventListener("focusout", (event) => {
-      if (!projectsMenu.contains(event.relatedTarget)) projectsButton.setAttribute("aria-expanded", "false");
+    projectsMenu.addEventListener("focusout", event => {
+      if (!projectsMenu.contains(event.relatedTarget)) {
+        projectsButton.setAttribute("aria-expanded", "false");
+      }
     });
 
     createWall();
