@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -30,6 +31,8 @@
       width: 100%;
       min-height: calc(100vh - 48px);
     }
+
+    /* Navigation */
 
     .navigation {
       position: relative;
@@ -69,6 +72,8 @@
       margin-left: auto;
     }
 
+    /* Dropdown-Menüs */
+
     .projects-menu {
       position: relative;
     }
@@ -87,8 +92,7 @@
       pointer-events: none;
     }
 
-    .projects-menu:hover .submenu,
-    .projects-menu:focus-within .submenu {
+    .projects-menu > button[aria-expanded="true"] + .submenu {
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
@@ -260,7 +264,10 @@
 
     <nav class="navigation" aria-label="Navigation">
 
+      <!-- Projects Dropdown -->
+
       <div class="projects-menu" id="projects-menu">
+
         <button
           id="projects-button"
           type="button"
@@ -271,20 +278,71 @@
         </button>
 
         <div class="submenu" id="projects-submenu">
-          <a href="./commission.html">commission</a>
-          <a href="./projects.html">personal</a>
+
+          <a href="./commission.html">
+            commission
+          </a>
+
+          <a href="./projects.html">
+            personal
+          </a>
+
         </div>
+
       </div>
 
-      <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">
-        portfolio
-      </a>
+      <!-- Portfolio Dropdown -->
 
-      <a href="./pdf/cv.pdf" target="_blank" rel="noopener noreferrer">
+      <div class="projects-menu" id="portfolio-menu">
+
+        <button
+          id="portfolio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="portfolio-submenu"
+        >
+          portfolio
+        </button>
+
+        <div class="submenu" id="portfolio-submenu">
+
+          <a
+            href="./pdf/iceland.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            iceland
+          </a>
+
+          <a
+            href="./pdf/portfolio.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            architecture
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- CV -->
+
+      <a
+        href="./pdf/cv.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         cv
       </a>
 
-      <button class="shuffle" type="button" onclick="shufflePhotos()">
+      <!-- Shuffle -->
+
+      <button
+        class="shuffle"
+        type="button"
+        onclick="shufflePhotos()"
+      >
         shuffle
       </button>
 
@@ -319,6 +377,7 @@
     <footer class="footer">
 
       <div class="person">
+
         <h1 class="name">
           <a
             href="https://www.instagram.com/fabian.markus/"
@@ -331,9 +390,12 @@
           <a href="tel:+491741870290">00491741870290</a><br>
           <a href="mailto:mail@fabianwachter.de">mail@fabianwachter.de</a>
         </p>
+
       </div>
 
-      <a class="exhibition" href="./exhibition.html">exhibition</a>
+      <a class="exhibition" href="./exhibition.html">
+        exhibition
+      </a>
 
     </footer>
 
@@ -349,27 +411,118 @@
     }
 
 
-    // Projects-Untermenü bei Hover und Tastaturfokus öffnen
+    // ==========================================
+    // DROPDOWN-MENÜS
+    // Projects und Portfolio
+    // ==========================================
 
-    const projectsMenu = document.getElementById("projects-menu");
-    const projectsButton = document.getElementById("projects-button");
+    const dropdownMenus = document.querySelectorAll(".projects-menu");
 
-    projectsMenu.addEventListener("mouseenter", () => {
-      projectsButton.setAttribute("aria-expanded", "true");
-    });
+    dropdownMenus.forEach((menu) => {
 
-    projectsMenu.addEventListener("mouseleave", () => {
-      projectsButton.setAttribute("aria-expanded", "false");
-    });
+      const button = menu.querySelector("button");
 
-    projectsMenu.addEventListener("focusin", () => {
-      projectsButton.setAttribute("aria-expanded", "true");
-    });
 
-    projectsMenu.addEventListener("focusout", (event) => {
-      if (!projectsMenu.contains(event.relatedTarget)) {
-        projectsButton.setAttribute("aria-expanded", "false");
+      // Dropdown öffnen und andere Dropdowns schließen
+
+      function openMenu() {
+
+        dropdownMenus.forEach((otherMenu) => {
+
+          const otherButton = otherMenu.querySelector("button");
+
+          otherButton.setAttribute(
+            "aria-expanded",
+            otherMenu === menu ? "true" : "false"
+          );
+
+        });
+
       }
+
+
+      // Dropdown schließen
+
+      function closeMenu() {
+        button.setAttribute("aria-expanded", "false");
+      }
+
+
+      // Beim Darüberfahren öffnen
+
+      menu.addEventListener("pointerenter", (event) => {
+
+        if (event.pointerType === "mouse") {
+          openMenu();
+        }
+
+      });
+
+
+      // Beim Verlassen mit der Maus schließen
+
+      menu.addEventListener("pointerleave", (event) => {
+
+        if (event.pointerType === "mouse") {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Anklicken öffnen
+      // Funktioniert auch auf Smartphones
+
+      button.addEventListener("click", openMenu);
+
+
+      // Bei Tastaturfokus öffnen
+
+      menu.addEventListener("focusin", openMenu);
+
+
+      // Beim Verlassen des Tastaturfokus schließen
+
+      menu.addEventListener("focusout", (event) => {
+
+        if (!menu.contains(event.relatedTarget)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Klick außerhalb schließen
+
+      document.addEventListener("pointerdown", (event) => {
+
+        if (!menu.contains(event.target)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Mit Escape schließen
+
+      menu.addEventListener("keydown", (event) => {
+
+        if (event.key === "Escape") {
+          button.focus();
+          closeMenu();
+        }
+
+      });
+
+
+      // Nach Auswahl eines Links schließen
+
+      menu.querySelectorAll(".submenu a").forEach((link) => {
+
+        link.addEventListener("click", closeMenu);
+
+      });
+
     });
 
 
@@ -485,11 +638,13 @@
     // Letztes Bildpaar aus dem Browserspeicher abrufen
 
     try {
+
       const gespeichert = localStorage.getItem("letztesBildpaar");
 
       if (gespeichert !== null) {
         aktuellesPaar = Number(gespeichert);
       }
+
     } catch (error) {
       // Funktioniert auch ohne Browserspeicher
     }
@@ -498,6 +653,7 @@
     // Zufälliges neues Bildpaar auswählen
 
     function shufflePhotos() {
+
       let neuesPaar;
 
       do {
@@ -542,10 +698,13 @@
       // Angezeigtes Bildpaar speichern
 
       try {
+
         localStorage.setItem("letztesBildpaar", aktuellesPaar);
+
       } catch (error) {
         // Funktioniert auch ohne Browserspeicher
       }
+
     }
 
 
