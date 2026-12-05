@@ -28,29 +28,47 @@
       height: 100%;
       min-width: 0;
     }
-    .navigation, .navigation a, .navigation button, .back {
+    .navigation {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 32px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navigation a,
+    .navigation button,
+    .shuffle,
+    .exhibition {
       color: inherit;
       font: inherit;
       text-decoration: none;
     }
-    .navigation {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: flex-start;
-      gap: 32px;
-      width: 100%;
-      min-width: 0;
+
+    .navigation a:hover,
+    .navigation button:hover,
+    .shuffle:hover,
+    .exhibition:hover {
+      text-decoration: none;
     }
+
     .navigation button {
-      margin: 0;
       padding: 0;
       border: 0;
       background: none;
       cursor: pointer;
     }
-    .navigation .shuffle { margin-left: auto; flex: 0 0 auto; }
-    .projects-menu { position: relative; }
+
+    /* Dropdown-Menüs */
+
+    .projects-menu,
+    .bio-menu {
+      position: relative;
+    }
+
     .submenu {
       position: absolute;
       top: 100%;
@@ -58,19 +76,67 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 8px 8px 8px 0;
+      padding-top: 8px;
       white-space: nowrap;
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
-      background: #fff;
     }
-    .projects-menu:hover .submenu,
-    .projects-menu:focus-within .submenu {
+
+    .projects-menu > button[aria-expanded="true"] + .submenu {
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
     }
+
+    .bio-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: min(33vw, 460px);
+      min-width: 290px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+      background: #ffffff;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bio-menu > button[aria-expanded="true"] + .bio-panel {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bio-menu > button[aria-expanded="true"] {
+      cursor: default;
+    }
+
+    .bio-photo {
+      display: block;
+      width: calc(100% - 24px);
+      height: auto;
+      margin: 0 12px;
+      object-fit: contain;
+    }
+
+    .bio-copy {
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      line-height: 1.4;
+    }
+
+    .bio-copy strong {
+      font-weight: inherit;
+    }
+
     /* Zusätzlicher Weißraum innerhalb der Ausstellungsfläche. */
     .wall {
       position: relative;
@@ -155,15 +221,21 @@
         padding-bottom: max(16px, env(safe-area-inset-bottom));
         padding-left: max(16px, env(safe-area-inset-left));
       }
-      .navigation { gap: clamp(8px, 4vw, 20px); }
+      .navigation {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .bio-panel {
+        width: min(80vw, 460px);
+        min-width: min(290px, calc(100vw - 32px));
+        max-height: calc(100svh - 100px);
+      }
       .wall { margin: 24px 8px; }
       .footer { gap: 16px; }
       .name { font-size: 28px; }
     }
     @media (max-width: 350px) {
-      body { font-size: 14px; }
       .name { font-size: 24px; }
-      .navigation { gap: 8px; }
     }
     @media (max-height: 450px) {
       body { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
@@ -290,16 +362,74 @@
 <body>
   <main class="page">
     <nav class="navigation" aria-label="Navigation">
+
+      <a class="exhibition" href="./exhibition.html">exhibition</a>
+
+      <!-- Projects Dropdown -->
       <div class="projects-menu" id="projects-menu">
-        <button id="projects-button" type="button" aria-expanded="false" aria-controls="projects-submenu">projects</button>
+        <button
+          id="projects-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="projects-submenu"
+        >
+          projects
+        </button>
         <div class="submenu" id="projects-submenu">
           <a href="./commission.html">commission</a>
           <a href="./projects.html">personal</a>
         </div>
       </div>
-      <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">portfolio</a>
-      <a href="./pdf/cv.pdf" target="_blank" rel="noopener noreferrer">cv</a>
-      <button class="shuffle" id="shuffle" type="button">shuffle</button>
+
+      <!-- Portfolio Dropdown -->
+      <div class="projects-menu" id="portfolio-menu">
+        <button
+          id="portfolio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="portfolio-submenu"
+        >
+          portfolio
+        </button>
+        <div class="submenu" id="portfolio-submenu">
+          <a href="./pdf/iceland.pdf" target="_blank" rel="noopener noreferrer">
+            iceland
+          </a>
+          <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">
+            architecture
+          </a>
+        </div>
+      </div>
+
+      <!-- Bio Dropdown -->
+      <div class="bio-menu" id="bio-menu">
+        <button
+          id="bio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="bio-panel"
+        >bio</button>
+        <div class="bio-panel" id="bio-panel" aria-label="Bio">
+          <img class="bio-photo" src="./images/ich.JPG" alt="Portrait von Fabian Wachter">
+          <p class="bio-copy">
+            <strong>Kontakt</strong><br>
+            Kontaktinformationen folgen.
+          </p>
+          <p class="bio-copy">
+            <strong>Impressum</strong><br>
+            Impressum folgt.
+          </p>
+          <p class="bio-copy">Text folgt.</p>
+        </div>
+      </div>
+
+      <button
+        class="shuffle"
+        type="button"
+        id="shuffle"
+        aria-label="Ausstellung mischen"
+      ><i>shuffle</i></button>
+
     </nav>
 
     <section class="wall" id="wall" aria-label="Zufällig zusammengestellte Ausstellungswand" aria-live="polite"></section>
@@ -336,6 +466,155 @@
   </dialog>
 
   <script>
+    const dropdownMenus = document.querySelectorAll(".projects-menu");
+
+    dropdownMenus.forEach((menu) => {
+
+      const button = menu.querySelector("button");
+
+
+      // Dropdown öffnen und andere Dropdowns schließen
+
+      function openMenu() {
+
+        dropdownMenus.forEach((otherMenu) => {
+
+          const otherButton = otherMenu.querySelector("button");
+
+          otherButton.setAttribute(
+            "aria-expanded",
+            otherMenu === menu ? "true" : "false"
+          );
+
+        });
+
+      }
+
+
+      // Dropdown schließen
+
+      function closeMenu() {
+        button.setAttribute("aria-expanded", "false");
+      }
+
+
+      // Beim Darüberfahren öffnen
+
+      menu.addEventListener("pointerenter", (event) => {
+
+        if (event.pointerType === "mouse") {
+          openMenu();
+        }
+
+      });
+
+
+      // Beim Verlassen mit der Maus schließen
+
+      menu.addEventListener("pointerleave", (event) => {
+
+        if (event.pointerType === "mouse") {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Anklicken öffnen
+      // Funktioniert auch auf Smartphones
+
+      button.addEventListener("click", openMenu);
+
+
+      // Bei Tastaturfokus öffnen
+
+      menu.addEventListener("focusin", openMenu);
+
+
+      // Beim Verlassen des Tastaturfokus schließen
+
+      menu.addEventListener("focusout", (event) => {
+
+        if (!menu.contains(event.relatedTarget)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Klick außerhalb schließen
+
+      document.addEventListener("pointerdown", (event) => {
+
+        if (!menu.contains(event.target)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Mit Escape schließen
+
+      menu.addEventListener("keydown", (event) => {
+
+        if (event.key === "Escape") {
+          button.focus();
+          closeMenu();
+        }
+
+      });
+
+
+      // Nach Auswahl eines Links schließen
+
+      menu.querySelectorAll(".submenu a").forEach((link) => {
+
+        link.addEventListener("click", closeMenu);
+
+      });
+
+    });
+
+
+    // Bio-Dropdown
+
+    const bioMenu = document.getElementById("bio-menu");
+    const bioButton = document.getElementById("bio-button");
+
+    function closeBioMenu() {
+      bioButton.setAttribute("aria-expanded", "false");
+    }
+
+    bioButton.addEventListener("click", () => {
+      const isOpen = bioButton.getAttribute("aria-expanded") === "true";
+      dropdownMenus.forEach((menu) => {
+        menu.querySelector("button").setAttribute("aria-expanded", "false");
+      });
+      bioButton.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    bioMenu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeBioMenu();
+        bioButton.focus();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!bioMenu.contains(event.target)) {
+        closeBioMenu();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (bioMenu.contains(event.target)) {
+        dropdownMenus.forEach((menu) => {
+          menu.querySelector("button").setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+
+
     const descriptions = [
       ["reykjavík harbour 1", "reykjavík harbour 2"],
       ["indomaret 1", "indomaret 2"],
@@ -793,17 +1072,6 @@
       opener = null;
       touchStart = null;
       scheduleLayout();
-    });
-
-    const projectsMenu = document.getElementById("projects-menu");
-    const projectsButton = document.getElementById("projects-button");
-    projectsMenu.addEventListener("mouseenter", () => projectsButton.setAttribute("aria-expanded", "true"));
-    projectsMenu.addEventListener("mouseleave", () => projectsButton.setAttribute("aria-expanded", "false"));
-    projectsMenu.addEventListener("focusin", () => projectsButton.setAttribute("aria-expanded", "true"));
-    projectsMenu.addEventListener("focusout", event => {
-      if (!projectsMenu.contains(event.relatedTarget)) {
-        projectsButton.setAttribute("aria-expanded", "false");
-      }
     });
 
     createWall();
