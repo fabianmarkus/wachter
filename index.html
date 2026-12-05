@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -36,7 +35,7 @@
 
     .navigation {
       position: relative;
-      z-index: 1;
+      z-index: 4;
       display: flex;
       justify-content: flex-start;
       align-items: flex-start;
@@ -68,13 +67,10 @@
       cursor: pointer;
     }
 
-    .navigation .shuffle {
-      margin-left: auto;
-    }
-
     /* Dropdown-Menüs */
 
-    .projects-menu {
+    .projects-menu,
+    .bio-menu {
       position: relative;
     }
 
@@ -96,6 +92,54 @@
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
+    }
+
+    .bio-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: min(33vw, 460px);
+      min-width: 290px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+      background: #ffffff;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bio-menu > button[aria-expanded="true"] + .bio-panel {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bio-menu > button[aria-expanded="true"] {
+      cursor: default;
+    }
+
+    .bio-photo {
+      display: block;
+      width: calc(100% - 24px);
+      height: auto;
+      margin: 0 12px;
+      object-fit: contain;
+    }
+
+    .bio-copy {
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      line-height: 1.4;
+    }
+
+    .bio-copy strong {
+      font-weight: inherit;
     }
 
     /* Bildpaare */
@@ -220,7 +264,14 @@
       }
 
       .navigation {
-        gap: 20px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .bio-panel {
+        width: min(80vw, 460px);
+        min-width: min(290px, calc(100vw - 32px));
+        max-height: calc(100svh - 100px);
       }
 
       .bilder {
@@ -269,10 +320,10 @@
 
     <nav class="navigation" aria-label="Navigation">
 
+      <a class="exhibition" href="./exhibition.html">exhibition</a>
+
       <!-- Projects Dropdown -->
-
       <div class="projects-menu" id="projects-menu">
-
         <button
           id="projects-button"
           type="button"
@@ -281,25 +332,14 @@
         >
           projects
         </button>
-
         <div class="submenu" id="projects-submenu">
-
-          <a href="./commission.html">
-            commission
-          </a>
-
-          <a href="./projects.html">
-            personal
-          </a>
-
+          <a href="./commission.html">commission</a>
+          <a href="./projects.html">personal</a>
         </div>
-
       </div>
 
       <!-- Portfolio Dropdown -->
-
       <div class="projects-menu" id="portfolio-menu">
-
         <button
           id="portfolio-button"
           type="button"
@@ -308,48 +348,44 @@
         >
           portfolio
         </button>
-
         <div class="submenu" id="portfolio-submenu">
-
-          <a
-            href="./pdf/iceland.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="./pdf/iceland.pdf" target="_blank" rel="noopener noreferrer">
             iceland
           </a>
-
-          <a
-            href="./pdf/portfolio.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">
             architecture
           </a>
-
         </div>
-
       </div>
 
-      <!-- CV -->
-
-      <a
-        href="./pdf/cv.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        cv
-      </a>
-
-      <!-- Shuffle -->
+      <!-- Bio Dropdown -->
+      <div class="bio-menu" id="bio-menu">
+        <button
+          id="bio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="bio-panel"
+        >bio</button>
+        <div class="bio-panel" id="bio-panel" aria-label="Bio">
+          <img class="bio-photo" src="./images/ich.JPG" alt="Portrait von Fabian Wachter">
+          <p class="bio-copy">
+            <strong>Kontakt</strong><br>
+            Kontaktinformationen folgen.
+          </p>
+          <p class="bio-copy">
+            <strong>Impressum</strong><br>
+            Impressum folgt.
+          </p>
+          <p class="bio-copy">Text folgt.</p>
+        </div>
+      </div>
 
       <button
         class="shuffle"
         type="button"
         onclick="shufflePhotos()"
-      >
-        shuffle
-      </button>
+        aria-label="Bilder mischen"
+      ><i>shuffle</i></button>
 
     </nav>
 
@@ -397,10 +433,6 @@
         </p>
 
       </div>
-
-      <a class="exhibition" href="./exhibition.html">
-        exhibition
-      </a>
 
     </footer>
 
@@ -531,6 +563,45 @@
     });
 
 
+    // Bio-Dropdown
+
+    const bioMenu = document.getElementById("bio-menu");
+    const bioButton = document.getElementById("bio-button");
+
+    function closeBioMenu() {
+      bioButton.setAttribute("aria-expanded", "false");
+    }
+
+    bioButton.addEventListener("click", () => {
+      const isOpen = bioButton.getAttribute("aria-expanded") === "true";
+      dropdownMenus.forEach((menu) => {
+        menu.querySelector("button").setAttribute("aria-expanded", "false");
+      });
+      bioButton.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    bioMenu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeBioMenu();
+        bioButton.focus();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!bioMenu.contains(event.target)) {
+        closeBioMenu();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (bioMenu.contains(event.target)) {
+        dropdownMenus.forEach((menu) => {
+          menu.querySelector("button").setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+
+
     // ==========================================
     // ANZAHL DER VORHANDENEN BILDPAARE
     // ==========================================
@@ -637,7 +708,7 @@
       // Bildpaar 14
       [
         "pulau peleng",
-        "luwuk"
+        "luwok"
       ],
 
       // Bildpaar 15
