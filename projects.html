@@ -136,7 +136,7 @@
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;
-      gap: 0;
+      gap: 12px;
       width: 100%;
       min-height: 0;
       margin: 0;
@@ -144,29 +144,21 @@
     }
 
     .project-group {
+      position: relative;
       display: flex;
       flex: 1 1 0;
       flex-direction: column;
       min-height: 0;
     }
 
-    .project-group-title {
-      flex: 0 0 auto;
-      margin: 14px 0 0;
-      padding: 0;
-      color: inherit;
-      font-size: 32px;
-      font-weight: 500;
-      line-height: normal;
-    }
-
     .projekte {
       display: flex;
       flex: 1 1 auto;
       flex-direction: row;
-      align-items: center;
+      align-items: stretch;
       gap: 12px;
       width: 100%;
+      height: 100%;
       min-height: 0;
       overflow-x: auto;
       overflow-y: hidden;
@@ -182,7 +174,7 @@
       position: relative;
       display: block;
       flex: 0 0 auto;
-      padding-top: calc(1.2em + 10px);
+      height: 100%;
       color: inherit;
       text-decoration: none;
     }
@@ -191,7 +183,7 @@
       display: block;
       flex: 0 0 auto;
       width: auto;
-      height: min(500px, calc((100vh - 220px) / 2));
+      height: 100%;
       object-fit: contain;
       visibility: hidden;
     }
@@ -202,6 +194,11 @@
 
     .projekt[data-cover-pending="true"] img {
       width: clamp(180px, 24vw, 360px);
+    }
+
+    #personal .bild-info {
+      top: auto;
+      bottom: 0;
     }
 
     .bild-info {
@@ -256,11 +253,6 @@
 
       .projekt[data-cover-pending="true"] img {
         width: 70vw;
-        height: min(500px, calc((100svh - 220px) / 2));
-      }
-
-      .projekt img {
-        height: min(500px, calc((100svh - 220px) / 2));
       }
     }
   </style>
@@ -319,7 +311,7 @@
     </nav>
 
     <div class="projects-lists">
-      <section class="project-group" id="commissions" aria-labelledby="commissions-title">
+      <section class="project-group" id="commissions" aria-label="Commissions">
         <div class="projekte" aria-label="Commissions">
         <a class="projekt" href="./cezar.html" data-project="cezar" data-cover-pending="true">
           <img alt="" aria-hidden="true">
@@ -346,10 +338,9 @@
           </div>
         </a>
         </div>
-        <h2 class="project-group-title" id="commissions-title">commissions</h2>
       </section>
 
-      <section class="project-group" id="personal" aria-labelledby="personal-title">
+      <section class="project-group" id="personal" aria-label="Personal projects">
         <div class="projekte" aria-label="Personal projects">
         <a class="projekt" href="./iceland.html" data-project="iceland">
           <img alt="Iceland" aria-hidden="true">
@@ -382,7 +373,6 @@
           </div>
         </a>
         </div>
-        <h2 class="project-group-title" id="personal-title">personal</h2>
       </section>
     </div>
 
