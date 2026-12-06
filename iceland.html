@@ -25,12 +25,132 @@
     }
 
     .container {
+      display: flex;
+      flex-direction: column;
       width: 100%;
+      min-height: calc(100vh - 48px);
     }
+
+    .navigation {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 32px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navigation a,
+    .navigation button,
+    .shuffle,
+    .exhibition {
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .navigation a:hover,
+    .navigation button:hover,
+    .shuffle:hover,
+    .exhibition:hover {
+      text-decoration: none;
+    }
+
+    .navigation button {
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer !important;
+    }
+
+    .navigation a {
+      cursor: pointer !important;
+    }
+
+    /* Dropdown-Menüs */
+
+    .projects-menu,
+    .bio-menu {
+      position: relative;
+    }
+
+    .submenu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .projects-menu > button[aria-expanded="true"] + .submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bio-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: min(33vw, 460px);
+      min-width: 290px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+      background: #ffffff;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bio-menu > button[aria-expanded="true"] + .bio-panel {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bio-menu > button[aria-expanded="true"] {
+      cursor: default;
+    }
+
+    .bio-photo {
+      display: block;
+      width: calc(100% - 24px);
+      height: auto;
+      margin: 0 12px;
+      object-fit: contain;
+    }
+
+    .bio-copy {
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      line-height: 1.4;
+    }
+
+    .bio-copy strong {
+      font-weight: inherit;
+    }
+
+    
 
     .bilder {
       display: flex;
+      flex: 1 1 auto;
       flex-direction: row;
+      min-height: 0;
       align-items: center;
       gap: 12px;
       width: 100%;
@@ -69,6 +189,27 @@
       text-align: left;
     }
 
+    @media (max-width: 600px) {
+      body {
+        min-height: 100svh;
+      }
+
+      .container {
+        min-height: calc(100svh - 48px);
+      }
+
+      .navigation {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .bio-panel {
+        width: min(80vw, 460px);
+        min-width: min(290px, calc(100vw - 32px));
+        max-height: calc(100svh - 100px);
+      }
+    }
+
     @media (hover: hover) {
       .bild img:hover + .bild-info {
         visibility: visible;
@@ -93,17 +234,6 @@
     .projekttitel {
       margin: 0;
       font-size: 32px;
-    }
-
-    .zurueck {
-      font-size: 16px;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .zurueck:hover {
-      color: inherit;
-      text-decoration: none;
     }
 
     .bild-overlay {
@@ -191,6 +321,79 @@
 
   <main class="container">
 
+<nav class="navigation" aria-label="Navigation">
+
+      <a class="home" href="./index.html#website">home</a>
+
+      <a class="exhibition" href="./exhibition.html">exhibition</a>
+
+      <!-- Projects Dropdown -->
+      <div class="projects-menu" id="projects-menu">
+        <button
+          id="projects-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="projects-submenu"
+        >
+          projects
+        </button>
+        <div class="submenu" id="projects-submenu">
+          <a href="./commission.html">commission</a>
+          <a href="./projects.html">personal</a>
+        </div>
+      </div>
+
+      <!-- Portfolio Dropdown -->
+      <div class="projects-menu" id="portfolio-menu">
+        <button
+          id="portfolio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="portfolio-submenu"
+        >
+          portfolio
+        </button>
+        <div class="submenu" id="portfolio-submenu">
+          <a href="./pdf/iceland.pdf" target="_blank" rel="noopener noreferrer">
+            iceland
+          </a>
+          <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">
+            architecture
+          </a>
+        </div>
+      </div>
+
+      <!-- Bio Dropdown -->
+      <div class="bio-menu" id="bio-menu">
+        <button
+          id="bio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="bio-panel"
+        >bio</button>
+        <div class="bio-panel" id="bio-panel" aria-label="Bio">
+          <img class="bio-photo" src="./images/ich.JPG" alt="Portrait von Fabian Wachter">
+          <p class="bio-copy">
+            <strong>Kontakt</strong><br>
+            Kontaktinformationen folgen.
+          </p>
+          <p class="bio-copy">
+            <strong>Impressum</strong><br>
+            Impressum folgt.
+          </p>
+          <p class="bio-copy">Text folgt.</p>
+        </div>
+      </div>
+
+      <button
+        class="shuffle"
+        type="button"
+        onclick="shufflePhotos()"
+        aria-label="Bilder mischen"
+      ><i>shuffle</i></button>
+
+    </nav>
+
     <div class="bilder">
       <img src="./images/iceland-1.jpg" alt="seyðisfjörður">
       <img src="./images/iceland-2.jpg" alt="Iceland 2">
@@ -217,7 +420,6 @@
 
     <div class="titelzeile">
       <p class="projekttitel">iceland</p>
-      <a class="zurueck" href="./projects.html">back</a>
     </div>
 
   </main>
@@ -243,6 +445,155 @@
   </div>
 
   <script>
+    const dropdownMenus = document.querySelectorAll(".projects-menu");
+
+    dropdownMenus.forEach((menu) => {
+
+      const button = menu.querySelector("button");
+
+
+      // Dropdown öffnen und andere Dropdowns schließen
+
+      function openMenu() {
+
+        dropdownMenus.forEach((otherMenu) => {
+
+          const otherButton = otherMenu.querySelector("button");
+
+          otherButton.setAttribute(
+            "aria-expanded",
+            otherMenu === menu ? "true" : "false"
+          );
+
+        });
+
+      }
+
+
+      // Dropdown schließen
+
+      function closeMenu() {
+        button.setAttribute("aria-expanded", "false");
+      }
+
+
+      // Beim Darüberfahren öffnen
+
+      menu.addEventListener("pointerenter", (event) => {
+
+        if (event.pointerType === "mouse") {
+          openMenu();
+        }
+
+      });
+
+
+      // Beim Verlassen mit der Maus schließen
+
+      menu.addEventListener("pointerleave", (event) => {
+
+        if (event.pointerType === "mouse") {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Anklicken öffnen
+      // Funktioniert auch auf Smartphones
+
+      button.addEventListener("click", openMenu);
+
+
+      // Bei Tastaturfokus öffnen
+
+      menu.addEventListener("focusin", openMenu);
+
+
+      // Beim Verlassen des Tastaturfokus schließen
+
+      menu.addEventListener("focusout", (event) => {
+
+        if (!menu.contains(event.relatedTarget)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Klick außerhalb schließen
+
+      document.addEventListener("pointerdown", (event) => {
+
+        if (!menu.contains(event.target)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Mit Escape schließen
+
+      menu.addEventListener("keydown", (event) => {
+
+        if (event.key === "Escape") {
+          button.focus();
+          closeMenu();
+        }
+
+      });
+
+
+      // Nach Auswahl eines Links schließen
+
+      menu.querySelectorAll(".submenu a").forEach((link) => {
+
+        link.addEventListener("click", closeMenu);
+
+      });
+
+    });
+
+
+    // Bio-Dropdown
+
+    const bioMenu = document.getElementById("bio-menu");
+    const bioButton = document.getElementById("bio-button");
+
+    function closeBioMenu() {
+      bioButton.setAttribute("aria-expanded", "false");
+    }
+
+    bioButton.addEventListener("click", () => {
+      const isOpen = bioButton.getAttribute("aria-expanded") === "true";
+      dropdownMenus.forEach((menu) => {
+        menu.querySelector("button").setAttribute("aria-expanded", "false");
+      });
+      bioButton.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    bioMenu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeBioMenu();
+        bioButton.focus();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!bioMenu.contains(event.target)) {
+        closeBioMenu();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (bioMenu.contains(event.target)) {
+        dropdownMenus.forEach((menu) => {
+          menu.querySelector("button").setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+
+
     const bilderReihe = document.querySelector(".bilder");
     const projektBilder = Array.from(bilderReihe.querySelectorAll("img"));
 
@@ -295,7 +646,7 @@
 
       // Vollbildmodus öffnen
       bild.addEventListener("click", () => {
-        zeigeBild(index);
+        zeigeBild(projektBilder.indexOf(bild));
 
         overlay.classList.add("aktiv");
         overlay.setAttribute("aria-hidden", "false");
@@ -393,6 +744,20 @@
       } else if (event.key === "ArrowRight") {
         zeigeBild(aktuellerIndex + 1);
       }
+    });
+
+    document.getElementById("shuffle").addEventListener("click", () => {
+      for (let i = projektBilder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [projektBilder[i], projektBilder[j]] = [projektBilder[j], projektBilder[i]];
+      }
+
+      projektBilder.forEach((bild, index) => {
+        const container = bild.closest(".bild");
+        container.querySelector(".bild-info span").textContent =
+          `${index + 1}/${projektBilder.length}`;
+        bilderReihe.appendChild(container);
+      });
     });
   </script>
 
