@@ -82,7 +82,7 @@
       left: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
       padding-top: 8px;
       white-space: nowrap;
       visibility: hidden;
@@ -94,6 +94,10 @@
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
+    }
+
+    .projects-menu > button[aria-expanded="true"] {
+      opacity: 0.5;
     }
 
     .bio-panel {
@@ -142,6 +146,16 @@
 
     .bio-copy strong {
       font-weight: inherit;
+    }
+
+    .bio-panel a {
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .bio-panel a:hover {
+      text-decoration: none;
     }
 
     
@@ -343,26 +357,6 @@
         </div>
       </div>
 
-      <!-- Portfolio Dropdown -->
-      <div class="projects-menu" id="portfolio-menu">
-        <button
-          id="portfolio-button"
-          type="button"
-          aria-expanded="false"
-          aria-controls="portfolio-submenu"
-        >
-          portfolio
-        </button>
-        <div class="submenu" id="portfolio-submenu">
-          <a href="./pdf/iceland.pdf" target="_blank" rel="noopener noreferrer">
-            iceland
-          </a>
-          <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">
-            architecture
-          </a>
-        </div>
-      </div>
-
       <!-- Bio Dropdown -->
       <div class="bio-menu" id="bio-menu">
         <button
@@ -372,16 +366,16 @@
           aria-controls="bio-panel"
         >bio</button>
         <div class="bio-panel" id="bio-panel" aria-label="Bio">
-          <img class="bio-photo" src="./images/ich.JPG" alt="Portrait von Fabian Wachter">
           <p class="bio-copy">
-            <strong>Kontakt</strong><br>
-            Kontaktinformationen folgen.
+            fabian wachter (*1999)<br>
+            msc architecture<br>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Viktoria-Luise-Platz%203%2C%2010777%20Berlin" target="_blank" rel="noopener noreferrer">viktoria-luise-platz 3<br>10777 berlin</a><br>
+            <a href="tel:+491741870290">00491741870290</a><br>
+            <a href="mailto:mail@fabianwachter.de">mail@fabianwachter.de</a><br>
+            <a href="https://www.instagram.com/fabian.markus/" target="_blank" rel="noopener noreferrer">@fabian.markus</a><br>
+            <a href="./pdf/cv.pdf" target="_blank" rel="noopener noreferrer">cv.pdf</a><br>
+            <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">portfolio.pdf</a>
           </p>
-          <p class="bio-copy">
-            <strong>Impressum</strong><br>
-            Impressum folgt.
-          </p>
-          <p class="bio-copy">Text folgt.</p>
         </div>
       </div>
 
