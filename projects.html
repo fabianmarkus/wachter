@@ -223,6 +223,8 @@
   <main class="container">
 <nav class="navigation" aria-label="Navigation">
 
+      <a class="home" href="./index.html#website">home</a>
+
       <a class="exhibition" href="./exhibition.html">exhibition</a>
 
       <!-- Projects Dropdown -->
@@ -286,8 +288,8 @@
       <button
         class="shuffle"
         type="button"
-        id="shuffle-button"
-        aria-label="Projekte mischen"
+        onclick="shufflePhotos()"
+        aria-label="Bilder mischen"
       ><i>shuffle</i></button>
 
     </nav>
@@ -319,9 +321,6 @@
       </a>
     </div>
 
-    <footer class="footer">
-      <a class="zurueck" href="./index.html#website">back</a>
-    </footer>
   </main>
 
   <script>
