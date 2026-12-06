@@ -137,10 +137,10 @@
       flex: 1 1 auto;
       flex-direction: column;
       gap: 0;
-      width: calc(100% + clamp(16px, 3vw, 40px) + clamp(16px, 3vw, 40px));
+      width: 100%;
       min-height: 0;
-      margin-left: calc(0px - clamp(16px, 3vw, 40px));
-      padding: 12px 0 0;
+      margin: 0;
+      padding: 0;
     }
 
     .project-group {
@@ -152,11 +152,12 @@
 
     .project-group-title {
       flex: 0 0 auto;
-      margin: 0;
-      padding: 0 clamp(16px, 3vw, 40px) 6px;
+      margin: 14px 0 0;
+      padding: 0;
       color: inherit;
-      font: inherit;
-      line-height: 1.4;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: normal;
     }
 
     .projekte {
@@ -253,15 +254,6 @@
         max-height: calc(100svh - 100px);
       }
 
-      .projects-lists {
-        padding-top: 8px;
-      }
-
-      .project-group-title {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-
       .projekt[data-cover-pending="true"] img {
         width: 70vw;
         height: min(500px, calc((100svh - 220px) / 2));
@@ -328,7 +320,6 @@
 
     <div class="projects-lists">
       <section class="project-group" id="commissions" aria-labelledby="commissions-title">
-        <h2 class="project-group-title" id="commissions-title">commissions</h2>
         <div class="projekte" aria-label="Commissions">
         <a class="projekt" href="./cezar.html" data-project="cezar" data-cover-pending="true">
           <img alt="" aria-hidden="true">
@@ -355,10 +346,10 @@
           </div>
         </a>
         </div>
+        <h2 class="project-group-title" id="commissions-title">commissions</h2>
       </section>
 
       <section class="project-group" id="personal" aria-labelledby="personal-title">
-        <h2 class="project-group-title" id="personal-title">personal</h2>
         <div class="projekte" aria-label="Personal projects">
         <a class="projekt" href="./iceland.html" data-project="iceland">
           <img alt="Iceland" aria-hidden="true">
@@ -391,6 +382,7 @@
           </div>
         </a>
         </div>
+        <h2 class="project-group-title" id="personal-title">personal</h2>
       </section>
     </div>
 
