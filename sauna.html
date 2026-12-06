@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sauna — fabianwachter</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      cursor: default !important;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px clamp(16px, 3vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #111111;
+      font-family: "Avenir Medium", Avenir, "Avenir Next", sans-serif;
+      font-weight: 500;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: calc(100vh - 48px);
+    }
+
+    .navigation {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 32px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navigation a,
+    .navigation button,
+    .shuffle,
+    .exhibition {
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .navigation a:hover,
+    .navigation button:hover,
+    .shuffle:hover,
+    .exhibition:hover {
+      text-decoration: none;
+    }
+
+    .navigation button {
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer !important;
+    }
+
+    .navigation a {
+      cursor: pointer !important;
+    }
+
+    /* Dropdown-Menüs */
+
+    .projects-menu,
+    .bio-menu {
+      position: relative;
+    }
+
+    .submenu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+      white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .projects-menu > button[aria-expanded="true"] + .submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .projects-menu > button[aria-expanded="true"] {
+      opacity: 0.5;
+    }
+
+    .projects-menu:hover > button,
+    .projects-menu:focus-within > button {
+      opacity: 0.5;
+    }
+
+    .projects-menu:hover > .submenu,
+    .projects-menu:focus-within > .submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bio-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: min(33vw, 460px);
+      min-width: 290px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 24px 18px 22px 0;
+      background: #ffffff;
+      box-shadow: -12px 0 0 #ffffff;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bio-menu > button[aria-expanded="true"] + .bio-panel {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bio-menu > button[aria-expanded="true"] {
+      cursor: default;
+    }
+
+    .bio-photo {
+      display: block;
+      width: calc(100% - 12px);
+      height: auto;
+      margin: 0 12px 0 0;
+      object-fit: contain;
+    }
+
+    .bio-copy {
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      line-height: 1.4;
+    }
+
+    .bio-copy strong {
+      font-weight: inherit;
+    }
+
+    .bio-panel a {
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .bio-panel a:hover {
+      text-decoration: none;
+    }
+
+    
+
+    .bilder {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: row;
+      min-height: 0;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .bilder::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bild {
+      position: relative;
+      flex: 0 0 auto;
+      padding-top: calc(1.2em + 10px);
+    }
+
+    .bild-info {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 0.3em;
+      font-size: 16px;
+      line-height: 1.2;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .bild-info-titel {
+      text-align: left;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        min-height: 100svh;
+      }
+
+      .container {
+        min-height: calc(100svh - 48px);
+      }
+
+      .navigation {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .bio-panel {
+        width: min(80vw, 460px);
+        min-width: min(290px, calc(100vw - 32px));
+        max-height: calc(100svh - 100px);
+      }
+    }
+
+    @media (hover: hover) {
+      .bild img:hover + .bild-info {
+        visibility: visible;
+      }
+    }
+
+    .bilder img {
+      display: block;
+      flex: 0 0 auto;
+      width: auto;
+      height: 500px;
+      object-fit: contain;
+    }
+
+    .titelzeile {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 14px;
+    }
+
+    .projekttitel {
+      margin: 0;
+      font-size: 32px;
+    }
+
+    .bild-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px clamp(16px, 3vw, 40px);
+      background: rgba(0, 0, 0, 0.92);
+      color: #ffffff;
+    }
+
+    .bild-overlay.aktiv {
+      display: flex;
+    }
+
+    .bild-overlay-kopfzeile {
+      display: flex;
+      flex: 0 0 auto;
+      align-self: center;
+      width: var(--overlay-bildbreite, 100%);
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .bild-overlay-zaehler,
+    .bild-overlay-werktitel {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .bild-overlay-werktitel {
+      text-align: right;
+    }
+
+    .bild-overlay-bildbereich {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      touch-action: pan-y;
+    }
+
+    .bild-overlay-bildbereich img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .bild-overlay-fusszeile {
+      display: flex;
+      flex: 0 0 auto;
+      align-self: center;
+      width: var(--overlay-bildbreite, 100%);
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .bild-overlay-projekttitel {
+      margin: 0;
+      font-size: 32px;
+    }
+
+    .bild-overlay-schliessen {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 16px;
+      cursor: pointer !important;
+    }
+    .bilder-platzhalter {
+      margin: 0;
+      font: inherit;
+      line-height: 1.4;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+<nav class="navigation" aria-label="Navigation">
+
+      <a class="home" href="./index.html#website">home</a>
+
+      <a class="exhibition" href="./exhibition.html">exhibition</a>
+
+      <!-- Projects Dropdown -->
+      <div class="projects-menu" id="projects-menu">
+        <button
+          id="projects-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="projects-submenu"
+        >
+          projects
+        </button>
+        <div class="submenu" id="projects-submenu">
+          <a href="./projects.html#commissions">commissions</a>
+          <a href="./projects.html#personal">personal</a>
+        </div>
+      </div>
+
+      <!-- Bio Dropdown -->
+      <div class="bio-menu" id="bio-menu">
+        <button
+          id="bio-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="bio-panel"
+        >bio</button>
+        <div class="bio-panel" id="bio-panel" aria-label="Bio">
+<img class="bio-photo" src="./images/ich.JPG" alt="Portrait von Fabian Wachter">
+          <p class="bio-copy">
+            fabian wachter (*1999)<br>
+            msc architecture
+          </p>
+          <p class="bio-copy">
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Viktoria-Luise-Platz%203%2C%2010777%20Berlin" target="_blank" rel="noopener noreferrer">viktoria-luise-platz 3<br>10777 berlin</a>
+          </p>
+          <p class="bio-copy">
+            <a href="tel:+491741870290">00491741870290</a>
+          </p>
+          <p class="bio-copy">
+            <a href="mailto:mail@fabianwachter.de">mail@fabianwachter.de</a>
+          </p>
+          <p class="bio-copy">
+            <a href="https://www.instagram.com/fabian.markus/" target="_blank" rel="noopener noreferrer">@fabian.markus</a>
+          </p>
+          <p class="bio-copy">
+            <a href="./pdf/cv.pdf" target="_blank" rel="noopener noreferrer">cv.pdf</a><br>
+            <a href="./pdf/portfolio.pdf" target="_blank" rel="noopener noreferrer">portfolio.pdf</a>
+          </p>
+        </div>
+      </div>
+
+      <button
+        class="shuffle"
+        id="shuffle"
+        type="button"
+        aria-label="Bilder mischen"
+      ><i>shuffle</i></button>
+
+    </nav>
+
+    <div class="bilder" aria-label="Projektbilder">
+      <p class="bilder-platzhalter">bilder folgen</p>
+    </div>
+
+    <div class="titelzeile">
+      <p class="projekttitel">sauna</p>
+    </div>
+
+  </main>
+
+  <div class="bild-overlay" id="bildOverlay" aria-hidden="true">
+
+    <div class="bild-overlay-kopfzeile">
+      <p class="bild-overlay-zaehler" id="bildOverlayZaehler"></p>
+      <p class="bild-overlay-werktitel" id="bildOverlayWerktitel"></p>
+    </div>
+
+    <div class="bild-overlay-bildbereich" id="bildOverlayBildbereich">
+      <img id="bildOverlayFoto" src="" alt="">
+    </div>
+
+    <div class="bild-overlay-fusszeile">
+      <p class="bild-overlay-projekttitel">iceland</p>
+      <button class="bild-overlay-schliessen" id="bildOverlaySchliessen" type="button">
+        back
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const dropdownMenus = document.querySelectorAll(".projects-menu");
+
+    dropdownMenus.forEach((menu) => {
+
+      const button = menu.querySelector("button");
+
+
+      // Dropdown öffnen und andere Dropdowns schließen
+
+      function openMenu() {
+
+        dropdownMenus.forEach((otherMenu) => {
+
+          const otherButton = otherMenu.querySelector("button");
+
+          otherButton.setAttribute(
+            "aria-expanded",
+            otherMenu === menu ? "true" : "false"
+          );
+
+        });
+
+      }
+
+
+      // Dropdown schließen
+
+      function closeMenu() {
+        button.setAttribute("aria-expanded", "false");
+      }
+
+
+      // Beim Darüberfahren öffnen
+
+      menu.addEventListener("pointerenter", (event) => {
+
+        if (event.pointerType === "mouse") {
+          openMenu();
+        }
+
+      });
+
+
+      // Beim Verlassen mit der Maus schließen
+
+      menu.addEventListener("pointerleave", (event) => {
+
+        if (event.pointerType === "mouse") {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Anklicken öffnen
+      // Funktioniert auch auf Smartphones
+
+      button.addEventListener("click", openMenu);
+
+
+      // Bei Tastaturfokus öffnen
+
+      menu.addEventListener("focusin", openMenu);
+
+
+      // Beim Verlassen des Tastaturfokus schließen
+
+      menu.addEventListener("focusout", (event) => {
+
+        if (!menu.contains(event.relatedTarget)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Beim Klick außerhalb schließen
+
+      document.addEventListener("pointerdown", (event) => {
+
+        if (!menu.contains(event.target)) {
+          closeMenu();
+        }
+
+      });
+
+
+      // Mit Escape schließen
+
+      menu.addEventListener("keydown", (event) => {
+
+        if (event.key === "Escape") {
+          button.focus();
+          closeMenu();
+        }
+
+      });
+
+
+      // Nach Auswahl eines Links schließen
+
+      menu.querySelectorAll(".submenu a").forEach((link) => {
+
+        link.addEventListener("click", closeMenu);
+
+      });
+
+    });
+
+
+    // Bio-Dropdown
+
+    const bioMenu = document.getElementById("bio-menu");
+    const bioButton = document.getElementById("bio-button");
+
+    function closeBioMenu() {
+      bioButton.setAttribute("aria-expanded", "false");
+    }
+
+    bioButton.addEventListener("click", () => {
+      const isOpen = bioButton.getAttribute("aria-expanded") === "true";
+      dropdownMenus.forEach((menu) => {
+        menu.querySelector("button").setAttribute("aria-expanded", "false");
+      });
+      bioButton.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    bioMenu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeBioMenu();
+        bioButton.focus();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (
+        !bioMenu.contains(event.target) &&
+        !event.target.closest(".shuffle, .home")
+      ) {
+        closeBioMenu();
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (bioMenu.contains(event.target)) {
+        dropdownMenus.forEach((menu) => {
+          menu.querySelector("button").setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+
+
+    const bilderReihe = document.querySelector(".bilder");
+    const projektBilder = Array.from(bilderReihe.querySelectorAll("img"));
+
+    const overlay = document.getElementById("bildOverlay");
+    const overlayFoto = document.getElementById("bildOverlayFoto");
+    const overlayZaehler = document.getElementById("bildOverlayZaehler");
+    const overlayWerktitel = document.getElementById("bildOverlayWerktitel");
+    const overlayBildbereich = document.getElementById("bildOverlayBildbereich");
+    const overlaySchliessen = document.getElementById("bildOverlaySchliessen");
+
+    let aktuellerIndex = 0;
+    let touchStartX = null;
+
+    function zeigeBild(index) {
+      aktuellerIndex = (index + projektBilder.length) % projektBilder.length;
+
+      const bild = projektBilder[aktuellerIndex];
+
+      overlayFoto.src = bild.src;
+      overlayFoto.alt = bild.alt;
+      overlayZaehler.textContent = `${aktuellerIndex + 1}/${projektBilder.length}`;
+      overlayWerktitel.textContent = bild.alt;
+
+      aktualisiereOverlayBreite();
+    }
+
+    // Nummerierung und Werktitel für jedes Bild erstellen
+    projektBilder.forEach((bild, index) => {
+      const nummer = index + 1;
+
+      const bildContainer = document.createElement("div");
+      bildContainer.className = "bild";
+
+      bild.before(bildContainer);
+      bildContainer.appendChild(bild);
+
+      const bildInfo = document.createElement("div");
+      bildInfo.className = "bild-info";
+
+      const bildNummer = document.createElement("span");
+      bildNummer.textContent = `${nummer}/${projektBilder.length}`;
+
+      const bildTitel = document.createElement("span");
+      bildTitel.className = "bild-info-titel";
+      bildTitel.textContent = bild.alt;
+
+      bildInfo.appendChild(bildNummer);
+      bildInfo.appendChild(bildTitel);
+      bildContainer.appendChild(bildInfo);
+
+      // Vollbildmodus öffnen
+      bild.addEventListener("click", () => {
+        zeigeBild(projektBilder.indexOf(bild));
+
+        overlay.classList.add("aktiv");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+
+        aktualisiereOverlayBreite();
+      });
+    });
+
+    // Vertikales Mausrad in horizontales Scrollen umwandeln
+    bilderReihe.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        event.preventDefault();
+        bilderReihe.scrollLeft += event.deltaY;
+      }
+    }, {
+      passive: false
+    });
+
+    // Texte an der Bildbreite ausrichten
+    function aktualisiereOverlayBreite() {
+      if (!overlay.classList.contains("aktiv")) {
+        return;
+      }
+
+      const bildbreite = overlayFoto.getBoundingClientRect().width;
+
+      if (bildbreite > 0) {
+        overlay.style.setProperty("--overlay-bildbreite", `${bildbreite}px`);
+      }
+    }
+
+    overlayFoto.addEventListener("load", aktualisiereOverlayBreite);
+    window.addEventListener("resize", aktualisiereOverlayBreite);
+
+    // Klick auf das Bild schließt die Vorschau.
+    // Klick links oder rechts neben dem Bild wechselt das Bild.
+    overlayBildbereich.addEventListener("click", (event) => {
+      if (event.target === overlayFoto) {
+        schliesseOverlay();
+        return;
+      }
+
+      const bildRechteck = overlayFoto.getBoundingClientRect();
+
+      if (event.clientX < bildRechteck.left) {
+        zeigeBild(aktuellerIndex - 1);
+      } else if (event.clientX > bildRechteck.right) {
+        zeigeBild(aktuellerIndex + 1);
+      }
+    });
+
+    // Wischen auf dem Handy wechselt das Bild
+    overlayBildbereich.addEventListener("touchstart", (event) => {
+      touchStartX = event.changedTouches[0].clientX;
+    }, {
+      passive: true
+    });
+
+    overlayBildbereich.addEventListener("touchend", (event) => {
+      if (touchStartX === null) {
+        return;
+      }
+
+      const touchEndX = event.changedTouches[0].clientX;
+      const swipeAbstand = touchEndX - touchStartX;
+
+      if (Math.abs(swipeAbstand) > 50) {
+        zeigeBild(swipeAbstand < 0 ? aktuellerIndex + 1 : aktuellerIndex - 1);
+      }
+
+      touchStartX = null;
+    }, {
+      passive: true
+    });
+
+    // Vollbildmodus schließen
+    function schliesseOverlay() {
+      overlay.classList.remove("aktiv");
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    overlaySchliessen.addEventListener("click", schliesseOverlay);
+
+    document.addEventListener("keydown", (event) => {
+      if (!overlay.classList.contains("aktiv")) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        schliesseOverlay();
+      } else if (event.key === "ArrowLeft") {
+        zeigeBild(aktuellerIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        zeigeBild(aktuellerIndex + 1);
+      }
+    });
+
+    document.getElementById("shuffle").addEventListener("click", () => {
+      for (let i = projektBilder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [projektBilder[i], projektBilder[j]] = [projektBilder[j], projektBilder[i]];
+      }
+
+      projektBilder.forEach((bild, index) => {
+        const container = bild.closest(".bild");
+        container.querySelector(".bild-info span").textContent =
+          `${index + 1}/${projektBilder.length}`;
+        bilderReihe.appendChild(container);
+      });
+    });
+  </script>
+
+</body>
+</html>
