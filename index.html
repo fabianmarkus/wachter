@@ -98,6 +98,18 @@
       opacity: 0.5;
     }
 
+    .projects-menu:hover > button,
+    .projects-menu:focus-within > button {
+      opacity: 0.5;
+    }
+
+    .projects-menu:hover > .submenu,
+    .projects-menu:focus-within > .submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     .bio-panel {
       position: absolute;
       top: 100%;
@@ -105,12 +117,12 @@
       z-index: 5;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 24px;
       width: min(33vw, 460px);
       min-width: 290px;
       max-height: calc(100vh - 100px);
       overflow-y: auto;
-      padding: 16px 18px 22px 0;
+      padding: 24px 18px 22px 0;
       background: #ffffff;
       box-shadow: -12px 0 0 #ffffff;
       visibility: hidden;
@@ -350,8 +362,8 @@
           projects
         </button>
         <div class="submenu" id="projects-submenu">
-          <a href="./commission.html">commission</a>
-          <a href="./projects.html">personal</a>
+          <a href="./projects.html#commissions">commissions</a>
+          <a href="./projects.html#personal">personal</a>
         </div>
       </div>
 
@@ -390,8 +402,7 @@
 
       <button
         class="shuffle"
-        type="button"
-        onclick="shufflePhotos()"
+        type="button" onclick="shufflePhotos()"
         aria-label="Bilder mischen"
       ><i>shuffle</i></button>
 
@@ -596,7 +607,10 @@
     });
 
     document.addEventListener("pointerdown", (event) => {
-      if (!bioMenu.contains(event.target)) {
+      if (
+        !bioMenu.contains(event.target) &&
+        !event.target.closest(".shuffle, .home")
+      ) {
         closeBioMenu();
       }
     });
