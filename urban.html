@@ -360,21 +360,7 @@
 
       <a class="exhibition" href="./exhibition.html">exhibition</a>
 
-      <!-- Projects Dropdown -->
-      <div class="projects-menu" id="projects-menu">
-        <button
-          id="projects-button"
-          type="button"
-          aria-expanded="false"
-          aria-controls="projects-submenu"
-        >
-          projects
-        </button>
-        <div class="submenu" id="projects-submenu">
-          <a href="./projects.html#commissions">commissions</a>
-          <a href="./projects.html#personal">personal</a>
-        </div>
-      </div>
+      <a class="projects-link" href="./projects.html">projects</a>
 
       <!-- Bio Dropdown -->
       <div class="bio-menu" id="bio-menu">
@@ -449,116 +435,6 @@
   </div>
 
   <script>
-    const dropdownMenus = document.querySelectorAll(".projects-menu");
-
-    dropdownMenus.forEach((menu) => {
-
-      const button = menu.querySelector("button");
-
-
-      // Dropdown öffnen und andere Dropdowns schließen
-
-      function openMenu() {
-
-        dropdownMenus.forEach((otherMenu) => {
-
-          const otherButton = otherMenu.querySelector("button");
-
-          otherButton.setAttribute(
-            "aria-expanded",
-            otherMenu === menu ? "true" : "false"
-          );
-
-        });
-
-      }
-
-
-      // Dropdown schließen
-
-      function closeMenu() {
-        button.setAttribute("aria-expanded", "false");
-      }
-
-
-      // Beim Darüberfahren öffnen
-
-      menu.addEventListener("pointerenter", (event) => {
-
-        if (event.pointerType === "mouse") {
-          openMenu();
-        }
-
-      });
-
-
-      // Beim Verlassen mit der Maus schließen
-
-      menu.addEventListener("pointerleave", (event) => {
-
-        if (event.pointerType === "mouse") {
-          closeMenu();
-        }
-
-      });
-
-
-      // Beim Anklicken öffnen
-      // Funktioniert auch auf Smartphones
-
-      button.addEventListener("click", openMenu);
-
-
-      // Bei Tastaturfokus öffnen
-
-      menu.addEventListener("focusin", openMenu);
-
-
-      // Beim Verlassen des Tastaturfokus schließen
-
-      menu.addEventListener("focusout", (event) => {
-
-        if (!menu.contains(event.relatedTarget)) {
-          closeMenu();
-        }
-
-      });
-
-
-      // Beim Klick außerhalb schließen
-
-      document.addEventListener("pointerdown", (event) => {
-
-        if (!menu.contains(event.target)) {
-          closeMenu();
-        }
-
-      });
-
-
-      // Mit Escape schließen
-
-      menu.addEventListener("keydown", (event) => {
-
-        if (event.key === "Escape") {
-          button.focus();
-          closeMenu();
-        }
-
-      });
-
-
-      // Nach Auswahl eines Links schließen
-
-      menu.querySelectorAll(".submenu a").forEach((link) => {
-
-        link.addEventListener("click", closeMenu);
-
-      });
-
-    });
-
-
     // Bio-Dropdown
 
     const bioMenu = document.getElementById("bio-menu");
@@ -570,9 +446,6 @@
 
     bioButton.addEventListener("click", () => {
       const isOpen = bioButton.getAttribute("aria-expanded") === "true";
-      dropdownMenus.forEach((menu) => {
-        menu.querySelector("button").setAttribute("aria-expanded", "false");
-      });
       bioButton.setAttribute("aria-expanded", String(!isOpen));
     });
 
@@ -589,14 +462,6 @@
         !event.target.closest(".shuffle, .home")
       ) {
         closeBioMenu();
-      }
-    });
-
-    document.addEventListener("pointerdown", (event) => {
-      if (bioMenu.contains(event.target)) {
-        dropdownMenus.forEach((menu) => {
-          menu.querySelector("button").setAttribute("aria-expanded", "false");
-        });
       }
     });
 
