@@ -212,7 +212,6 @@
     }
     .name a, .contact a, .back { color: inherit; text-decoration: none; }
     .contact { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
-    .back { flex: 0 0 auto; }
     .wall-message { margin: 0; font-size: 12px; }
     @media (max-width: 600px), (pointer: coarse) and (max-width: 950px) {
       body {
@@ -363,6 +362,8 @@
   <main class="page">
     <nav class="navigation" aria-label="Navigation">
 
+      <a class="home" href="./index.html#website">home</a>
+
       <a class="exhibition" href="./exhibition.html">exhibition</a>
 
       <!-- Projects Dropdown -->
@@ -426,8 +427,8 @@
       <button
         class="shuffle"
         type="button"
-        id="shuffle"
-        aria-label="Ausstellung mischen"
+        onclick="shufflePhotos()"
+        aria-label="Bilder mischen"
       ><i>shuffle</i></button>
 
     </nav>
@@ -442,7 +443,6 @@
           <a href="mailto:mail@fabianwachter.de">mail@fabianwachter.de</a>
         </p>
       </div>
-      <a class="back" href="./index.html">back</a>
     </footer>
   </main>
 
