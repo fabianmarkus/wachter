@@ -68,45 +68,8 @@
 
     /* Dropdown-Menüs */
 
-    .projects-menu,
     .bio-menu {
       position: relative;
-    }
-
-    .submenu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-top: 8px;
-      white-space: nowrap;
-      visibility: hidden;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .projects-menu > button[aria-expanded="true"] + .submenu {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .projects-menu > button[aria-expanded="true"] {
-      opacity: 0.5;
-    }
-
-    .projects-menu:hover > button,
-    .projects-menu:focus-within > button {
-      opacity: 0.5;
-    }
-
-    .projects-menu:hover > .submenu,
-    .projects-menu:focus-within > .submenu {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: auto;
     }
 
     .bio-panel {
@@ -172,23 +135,25 @@
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;
-      justify-content: center;
-      gap: 24px;
+      gap: 0;
+      width: calc(100% + clamp(16px, 3vw, 40px) + clamp(16px, 3vw, 40px));
       min-height: 0;
-      padding: 18px 0 0;
+      margin-left: calc(0px - clamp(16px, 3vw, 40px));
+      padding: 12px 0 0;
     }
 
     .project-group {
       display: flex;
       flex: 1 1 0;
       flex-direction: column;
-      gap: 8px;
       min-height: 0;
     }
 
     .project-group-title {
+      flex: 0 0 auto;
       margin: 0;
-      padding: 0;
+      padding: 0 clamp(16px, 3vw, 40px) 6px;
+      color: inherit;
       font: inherit;
       line-height: 1.4;
     }
@@ -197,8 +162,8 @@
       display: flex;
       flex: 1 1 0;
       flex-direction: row;
-      align-items: center;
-      gap: 12px;
+      align-items: stretch;
+      gap: 0;
       width: 100%;
       min-height: 0;
       overflow-x: auto;
@@ -212,28 +177,27 @@
     }
 
     .projekt {
+      position: relative;
       display: flex;
       flex: 0 0 auto;
-      flex-direction: column;
+      height: 100%;
       color: inherit;
       text-decoration: none;
     }
 
     .projekt-vorschaubild {
       position: relative;
-      display: grid;
-      place-items: center;
-      width: clamp(160px, 22vw, 260px);
-      height: min(220px, 28vh);
-      overflow: hidden;
-      background: #f5f5f5;
+      display: block;
+      flex: 0 0 auto;
+      width: auto;
+      height: 100%;
+      background: transparent;
     }
 
     .projekt-vorschaubild img {
-      position: absolute;
-      inset: 0;
       display: block;
-      width: 100%;
+      width: auto;
+      max-width: none;
       height: 100%;
       object-fit: contain;
       visibility: hidden;
@@ -243,24 +207,31 @@
       visibility: visible;
     }
 
-    .projekt-bildplatzhalter {
-      position: relative;
-      z-index: 1;
-      color: inherit;
-      font: inherit;
-    }
-
-    .projekt.hat-cover .projekt-bildplatzhalter {
-      visibility: hidden;
+    .projekt[data-cover-pending="true"] .projekt-vorschaubild {
+      width: clamp(180px, 24vw, 360px);
     }
 
     .projekttitel {
-      margin: 8px 0 0;
-      padding: 0;
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 2;
+      margin: 0;
+      padding: 4px 8px;
       color: inherit;
+      background: rgba(255, 255, 255, 0.9);
       font: inherit;
       line-height: 1.4;
       text-align: left;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    .projekt:hover .projekttitel,
+    .projekt:focus-visible .projekttitel,
+    .projekt:focus .projekttitel {
+      opacity: 1;
     }
 
     .footer {
@@ -284,13 +255,16 @@
       }
 
       .projects-lists {
-        gap: 20px;
-        padding-top: 16px;
+        padding-top: 8px;
       }
 
-      .projekt-vorschaubild {
-        width: clamp(150px, 42vw, 220px);
-        height: min(190px, 25vh);
+      .project-group-title {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .projekt[data-cover-pending="true"] .projekt-vorschaubild {
+        width: 70vw;
       }
     }
   </style>
@@ -304,21 +278,7 @@
 
       <a class="exhibition" href="./exhibition.html">exhibition</a>
 
-      <!-- Projects Dropdown -->
-      <div class="projects-menu" id="projects-menu">
-        <button
-          id="projects-button"
-          type="button"
-          aria-expanded="false"
-          aria-controls="projects-submenu"
-        >
-          projects
-        </button>
-        <div class="submenu" id="projects-submenu">
-          <a href="./projects.html#commissions">commissions</a>
-          <a href="./projects.html#personal">personal</a>
-        </div>
-      </div>
+      <a class="projects-link" href="./projects.html">projects</a>
 
       <!-- Bio Dropdown -->
       <div class="bio-menu" id="bio-menu">
@@ -369,28 +329,24 @@
         <a class="projekt" href="./cezar.html" data-project="cezar" data-cover-pending="true">
           <div class="projekt-vorschaubild">
             <img alt="" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">cezar</span>
           </div>
           <p class="projekttitel">cezar</p>
         </a>
         <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true">
           <div class="projekt-vorschaubild">
             <img alt="" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">sauna</span>
           </div>
           <p class="projekttitel">sauna</p>
         </a>
         <a class="projekt" href="./jacob.html" data-project="jacob" data-cover-pending="true">
           <div class="projekt-vorschaubild">
             <img alt="" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">jacob</span>
           </div>
           <p class="projekttitel">jacob</p>
         </a>
         <a class="projekt" href="./urban.html" data-project="urban" data-cover-pending="true">
           <div class="projekt-vorschaubild">
             <img alt="" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">urban</span>
           </div>
           <p class="projekttitel">urban</p>
         </a>
@@ -403,35 +359,30 @@
         <a class="projekt" href="./iceland.html" data-project="iceland">
           <div class="projekt-vorschaubild">
             <img alt="Iceland" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">iceland</span>
           </div>
           <p class="projekttitel">iceland</p>
         </a>
         <a class="projekt" href="./paris.html" data-project="paris">
           <div class="projekt-vorschaubild">
             <img alt="Paris" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">paris</span>
           </div>
           <p class="projekttitel">paris</p>
         </a>
         <a class="projekt" href="./usa.html" data-project="usa">
           <div class="projekt-vorschaubild">
             <img alt="USA" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">usa</span>
           </div>
           <p class="projekttitel">usa</p>
         </a>
         <a class="projekt" href="./berlin.html" data-project="berlin">
           <div class="projekt-vorschaubild">
             <img alt="Berlin" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">berlin</span>
           </div>
           <p class="projekttitel">berlin</p>
         </a>
         <a class="projekt" href="./indonesia.html" data-project="indonesia">
           <div class="projekt-vorschaubild">
             <img alt="Indonesia" aria-hidden="true">
-            <span class="projekt-bildplatzhalter">indonesia</span>
           </div>
           <p class="projekttitel">indonesia</p>
         </a>
@@ -442,116 +393,6 @@
   </main>
 
   <script>
-    const dropdownMenus = document.querySelectorAll(".projects-menu");
-
-    dropdownMenus.forEach((menu) => {
-
-      const button = menu.querySelector("button");
-
-
-      // Dropdown öffnen und andere Dropdowns schließen
-
-      function openMenu() {
-
-        dropdownMenus.forEach((otherMenu) => {
-
-          const otherButton = otherMenu.querySelector("button");
-
-          otherButton.setAttribute(
-            "aria-expanded",
-            otherMenu === menu ? "true" : "false"
-          );
-
-        });
-
-      }
-
-
-      // Dropdown schließen
-
-      function closeMenu() {
-        button.setAttribute("aria-expanded", "false");
-      }
-
-
-      // Beim Darüberfahren öffnen
-
-      menu.addEventListener("pointerenter", (event) => {
-
-        if (event.pointerType === "mouse") {
-          openMenu();
-        }
-
-      });
-
-
-      // Beim Verlassen mit der Maus schließen
-
-      menu.addEventListener("pointerleave", (event) => {
-
-        if (event.pointerType === "mouse") {
-          closeMenu();
-        }
-
-      });
-
-
-      // Beim Anklicken öffnen
-      // Funktioniert auch auf Smartphones
-
-      button.addEventListener("click", openMenu);
-
-
-      // Bei Tastaturfokus öffnen
-
-      menu.addEventListener("focusin", openMenu);
-
-
-      // Beim Verlassen des Tastaturfokus schließen
-
-      menu.addEventListener("focusout", (event) => {
-
-        if (!menu.contains(event.relatedTarget)) {
-          closeMenu();
-        }
-
-      });
-
-
-      // Beim Klick außerhalb schließen
-
-      document.addEventListener("pointerdown", (event) => {
-
-        if (!menu.contains(event.target)) {
-          closeMenu();
-        }
-
-      });
-
-
-      // Mit Escape schließen
-
-      menu.addEventListener("keydown", (event) => {
-
-        if (event.key === "Escape") {
-          button.focus();
-          closeMenu();
-        }
-
-      });
-
-
-      // Nach Auswahl eines Links schließen
-
-      menu.querySelectorAll(".submenu a").forEach((link) => {
-
-        link.addEventListener("click", closeMenu);
-
-      });
-
-    });
-
-
     // Bio-Dropdown
 
     const bioMenu = document.getElementById("bio-menu");
@@ -563,9 +404,6 @@
 
     bioButton.addEventListener("click", () => {
       const isOpen = bioButton.getAttribute("aria-expanded") === "true";
-      dropdownMenus.forEach((menu) => {
-        menu.querySelector("button").setAttribute("aria-expanded", "false");
-      });
       bioButton.setAttribute("aria-expanded", String(!isOpen));
     });
 
@@ -582,14 +420,6 @@
         !event.target.closest(".shuffle, .home")
       ) {
         closeBioMenu();
-      }
-    });
-
-    document.addEventListener("pointerdown", (event) => {
-      if (bioMenu.contains(event.target)) {
-        dropdownMenus.forEach((menu) => {
-          menu.querySelector("button").setAttribute("aria-expanded", "false");
-        });
       }
     });
 
