@@ -133,22 +133,48 @@
     }
 
     .projects-lists {
-      display: flex;
+      display: grid;
       flex: 1 1 auto;
-      flex-direction: column;
-      gap: 12px;
+      grid-template-rows:
+        minmax(2.4em, 1fr)
+        minmax(0, 3fr)
+        minmax(2.4em, 1fr)
+        minmax(0, 3fr)
+        minmax(2.4em, 1fr);
       width: 100%;
       min-height: 0;
       margin: 0;
       padding: 0;
     }
 
+    .project-space {
+      min-height: 0;
+    }
+
     .project-group {
       position: relative;
-      display: flex;
-      flex: 1 1 0;
-      flex-direction: column;
       min-height: 0;
+      overflow: hidden;
+    }
+
+    .project-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      font-size: 16px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .project-label {
+      min-height: 1.2em;
+      margin: 0;
+      visibility: hidden;
+    }
+
+    .project-label.is-visible {
+      visibility: visible;
     }
 
     .projekte {
@@ -196,37 +222,7 @@
       width: clamp(180px, 24vw, 360px);
     }
 
-    #personal .bild-info {
-      top: auto;
-      bottom: 0;
-    }
-
-    .bild-info {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: flex-start;
-      align-items: baseline;
-      gap: 0.3em;
-      font-size: 16px;
-      line-height: 1.2;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .bild-info-titel {
-      text-align: left;
-    }
-
-    .projekt:hover .bild-info,
-    .projekt:focus-visible .bild-info,
-    .projekt:focus .bild-info {
-      visibility: visible;
-    }
-
-    .footer {
+remove per-image caption styles    .footer {
       display: flex;
       justify-content: flex-end;
       align-items: flex-end;
@@ -311,69 +307,49 @@
     </nav>
 
     <div class="projects-lists">
+      <div class="project-space" aria-hidden="true"></div>
       <section class="project-group" id="commissions" aria-label="Commissions">
         <div class="projekte" aria-label="Commissions">
-        <a class="projekt" href="./cezar.html" data-project="cezar" data-cover-pending="true">
+        <a class="projekt" href="./cezar.html" data-project="cezar" data-cover-pending="true" aria-label="cezar">
           <img alt="" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">cezar</span>
-          </div>
         </a>
-        <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true">
+        <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true" aria-label="sauna">
           <img alt="" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">sauna</span>
-          </div>
         </a>
-        <a class="projekt" href="./jacob.html" data-project="jacob" data-cover-pending="true">
+        <a class="projekt" href="./jacob.html" data-project="jacob" data-cover-pending="true" aria-label="jacob">
           <img alt="" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">jacob</span>
-          </div>
         </a>
-        <a class="projekt" href="./urban.html" data-project="urban" data-cover-pending="true">
+        <a class="projekt" href="./urban.html" data-project="urban" data-cover-pending="true" aria-label="urban">
           <img alt="" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">urban</span>
-          </div>
         </a>
         </div>
       </section>
 
+      <div class="project-labels" aria-live="polite" aria-atomic="false">
+        <p class="project-label" id="commission-project-label"></p>
+        <p class="project-label" id="personal-project-label"></p>
+      </div>
+
       <section class="project-group" id="personal" aria-label="Personal projects">
         <div class="projekte" aria-label="Personal projects">
-        <a class="projekt" href="./iceland.html" data-project="iceland">
+        <a class="projekt" href="./iceland.html" data-project="iceland" aria-label="iceland">
           <img alt="Iceland" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">iceland</span>
-          </div>
         </a>
-        <a class="projekt" href="./paris.html" data-project="paris">
+        <a class="projekt" href="./paris.html" data-project="paris" aria-label="paris">
           <img alt="Paris" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">paris</span>
-          </div>
         </a>
-        <a class="projekt" href="./usa.html" data-project="usa">
+        <a class="projekt" href="./usa.html" data-project="usa" aria-label="usa">
           <img alt="USA" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">usa</span>
-          </div>
         </a>
-        <a class="projekt" href="./berlin.html" data-project="berlin">
+        <a class="projekt" href="./berlin.html" data-project="berlin" aria-label="berlin">
           <img alt="Berlin" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">berlin</span>
-          </div>
         </a>
-        <a class="projekt" href="./indonesia.html" data-project="indonesia">
+        <a class="projekt" href="./indonesia.html" data-project="indonesia" aria-label="indonesia">
           <img alt="Indonesia" aria-hidden="true">
-          <div class="bild-info">
-            <span class="bild-info-titel">indonesia</span>
-          </div>
         </a>
         </div>
       </section>
+      <div class="project-space" aria-hidden="true"></div>
     </div>
 
   </main>
@@ -413,6 +389,72 @@
     const projekte = Array.from(
       document.querySelectorAll(".projekt[data-project]")
     );
+
+    const projektLabelen = {
+      commissions: document.getElementById("commission-project-label"),
+      personal: document.getElementById("personal-project-label")
+    };
+    const touchGeraet = window.matchMedia("(hover: none)");
+
+    function zeigeProjektname(projekt) {
+      const gruppe = projekt.closest(".project-group");
+      const label = projektLabelen[gruppe.id];
+
+      Object.values(projektLabelen).forEach((eintrag) => {
+        eintrag.textContent = "";
+        eintrag.classList.remove("is-visible");
+      });
+
+      label.textContent = projekt.dataset.project;
+      label.classList.add("is-visible");
+    }
+
+    function loescheProjektname(projekt) {
+      const gruppe = projekt.closest(".project-group");
+      const label = projektLabelen[gruppe.id];
+
+      if (label.textContent === projekt.dataset.project) {
+        label.textContent = "";
+        label.classList.remove("is-visible");
+      }
+    }
+
+    projekte.forEach((projekt) => {
+      projekt.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") {
+          zeigeProjektname(projekt);
+        }
+      });
+
+      projekt.addEventListener("pointerleave", (event) => {
+        if (event.pointerType !== "touch") {
+          loescheProjektname(projekt);
+        }
+      });
+
+      projekt.addEventListener("focus", () => {
+        if (projekt.matches(":focus-visible")) {
+          zeigeProjektname(projekt);
+        }
+      });
+
+      projekt.addEventListener("blur", () => {
+        loescheProjektname(projekt);
+      });
+
+      projekt.addEventListener("click", (event) => {
+        if (!touchGeraet.matches) return;
+
+        if (projekt.dataset.nameAngezeigt !== "true") {
+          event.preventDefault();
+          projekte.forEach((element) => {
+            delete element.dataset.nameAngezeigt;
+          });
+          projekt.dataset.nameAngezeigt = "true";
+          zeigeProjektname(projekt);
+        }
+      });
+    });
 
     const aktuelleCover = new Map();
 
