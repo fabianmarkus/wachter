@@ -13,7 +13,7 @@
     body {
       min-height: 100vh;
       margin: 0;
-      padding: 24px clamp(16px, 3vw, 40px);
+      padding: 16px clamp(16px, 3vw, 40px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -28,8 +28,8 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: calc(100vh - 48px);
-      min-height: calc(100vh - 48px);
+      height: calc(100vh - 32px);
+      min-height: calc(100vh - 32px);
       min-width: 0;
     }
 
@@ -136,11 +136,11 @@
       display: grid;
       flex: 1 1 auto;
       grid-template-rows:
-        minmax(1em, 0.35fr)
-        minmax(0, 4fr)
-        minmax(3em, 0.7fr)
-        minmax(0, 4fr)
-        minmax(1em, 0.35fr);
+        minmax(0.5em, 0.15fr)
+        minmax(0, 4.5fr)
+        3.6em
+        minmax(0, 4.5fr)
+        minmax(0.5em, 0.15fr);
       width: 100%;
       min-height: 0;
       margin: 0;
@@ -158,15 +158,15 @@
     }
 
     .project-labels {
-      position: relative;
+      display: grid;
+      grid-template-rows: 0.4em 1.2em 0.4em 1.2em 0.4em;
       min-height: 0;
       font-size: 16px;
       line-height: 1.2;
     }
 
     .project-label {
-      position: absolute;
-      right: 0;
+      position: relative;
       left: 0;
       margin: 0;
       overflow: hidden;
@@ -178,11 +178,11 @@
     }
 
     #commission-project-label {
-      top: 0;
+      grid-row: 2;
     }
 
     #personal-project-label {
-      bottom: 0;
+      grid-row: 4;
     }
 
     .project-label.is-visible {
@@ -244,8 +244,8 @@
 
     @media (max-width: 600px) {
       .container {
-        height: calc(100svh - 48px);
-        min-height: calc(100svh - 48px);
+        height: calc(100svh - 32px);
+        min-height: calc(100svh - 32px);
       }
 
       .navigation {
@@ -415,7 +415,6 @@
       const cover = projekt.querySelector("img").getBoundingClientRect();
       const labelRect = labelBereich.getBoundingClientRect();
       label.style.left = `${Math.max(0, cover.left - labelRect.left)}px`;
-      label.style.right = "0";
     }
 
     function zeigeProjektname(projekt) {
