@@ -322,7 +322,7 @@
       <div class="project-space" aria-hidden="true"></div>
       <section class="project-group" id="commissions" aria-label="Commissions">
         <div class="projekte" aria-label="Commissions">
-        <a class="projekt" href="./cezar.html" data-project="cezar" data-cover-pending="true" aria-label="cezar">
+        <a class="projekt" href="./cezar.html" data-project="cezar" aria-label="cezar">
           <img alt="" aria-hidden="true">
         </a>
         <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true" aria-label="sauna">
@@ -500,21 +500,24 @@
       const name = projekt.dataset.project;
       const img = projekt.querySelector("img");
 
-      let nummern = Array.from({ length: 21 }, (_, index) => index + 1)
-        .filter((nummer) => !(name === "iceland" && nummer === 10));
+      let dateien = name === "cezar"
+        ? ["cezar_01.JPG", ...Array.from({ length: 7 }, (_, index) => `cezar-0${index + 2}.JPG`)]
+        : Array.from({ length: 21 }, (_, index) => index + 1)
+            .filter((nummer) => !(name === "iceland" && nummer === 10))
+            .map((nummer) => `${name}-${nummer}.jpg`);
 
-      if (neuesCover && aktuelleCover.has(name) && nummern.length > 1) {
-        nummern = nummern.filter(
-          (nummer) => nummer !== aktuelleCover.get(name)
+      if (neuesCover && aktuelleCover.has(name) && dateien.length > 1) {
+        dateien = dateien.filter(
+          (datei) => datei !== aktuelleCover.get(name)
         );
       }
 
-      mische(nummern);
+      mische(dateien);
 
       function ladeNaechstesBild() {
-        const nummer = nummern.pop();
+        const datei = dateien.pop();
 
-        if (nummer === undefined) {
+        if (datei === undefined) {
           projekt.classList.remove("hat-cover");
           return;
         }
@@ -524,11 +527,11 @@
         bild.onload = () => {
           img.src = bild.src;
           projekt.classList.add("hat-cover");
-          aktuelleCover.set(name, nummer);
+          aktuelleCover.set(name, datei);
         };
 
         bild.onerror = ladeNaechstesBild;
-        bild.src = `./images/${name}-${nummer}.jpg`;
+        bild.src = `./images/${datei}`;
       }
 
       ladeNaechstesBild();
