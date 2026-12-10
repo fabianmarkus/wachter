@@ -500,7 +500,8 @@
       works = files
         .filter((file) =>
           file.type === "file" &&
-          /\.(avif|gif|jpe?g|png|webp)$/i.test(file.name)
+          /\.(avif|gif|jpe?g|png|webp)$/i.test(file.name) &&
+          !/^deckblatt(?:\.[^.]+)?$/i.test(file.name)
         )
         .map((file) => {
           const baseName = file.name.replace(/\.[^.]+$/, "");
