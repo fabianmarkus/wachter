@@ -347,6 +347,14 @@
       line-height: 1.4;
     }
 
+    .sauna-timelapse-image {
+      visibility: hidden;
+    }
+
+    .sauna-timelapse-image.geladen {
+      visibility: visible;
+    }
+
   </style>
 </head>
 
@@ -406,6 +414,7 @@
 
     <div class="bilder" aria-label="Projektbilder">
       <p class="bilder-platzhalter">bilder folgen</p>
+      <img class="sauna-timelapse-image" data-sauna-timelapse alt="sauna timelapse">
     </div>
 
     <div class="titelzeile">
@@ -426,7 +435,7 @@
     </div>
 
     <div class="bild-overlay-fusszeile">
-      <p class="bild-overlay-projekttitel">iceland</p>
+      <p class="bild-overlay-projekttitel">sauna</p>
       <button class="bild-overlay-schliessen" id="bildOverlaySchliessen" type="button">
         back
       </button>
@@ -467,6 +476,54 @@
 
 
     const bilderReihe = document.querySelector(".bilder");
+    const saunaTimelapseImage = bilderReihe.querySelector("[data-sauna-timelapse]");
+    const saunaPlaceholder = bilderReihe.querySelector(".bilder-platzhalter");
+    const saunaCoverFiles = [
+      "sauna_timelapse_cover_01.jpg",
+      "sauna_timelapse_cover_02.jpg",
+      "sauna_timelapse_cover_03.jpg",
+      "sauna_timelapse_cover_04.jpg",
+      "sauna_timelapse_cover_05.jpg",
+      "sauna_timelapse_cover_06.jpg",
+      "sauna_timelapse_cover_07.jpg",
+      "sauna_timelapse_cover_08.jpg",
+      "sauna_timelapse_cover_09.jpg",
+      "sauna_timelapse_cover_10.jpg"
+    ].sort(() => Math.random() - 0.5);
+    const saunaGifSource = "./images/sauna_timelapse.gif";
+    let saunaCoverIndex = 0;
+    let saunaCoverSource = "";
+    let saunaGifAvailable = false;
+    let saunaImageHovered = false;
+
+    const saunaGifProbe = new Image();
+    saunaGifProbe.onload = () => {
+      saunaGifAvailable = true;
+      if (saunaImageHovered && saunaTimelapseImage) {
+        saunaTimelapseImage.src = saunaGifSource;
+      }
+    };
+    saunaGifProbe.src = saunaGifSource;
+
+    function ladeNaechstesSaunaCover() {
+      if (!saunaTimelapseImage || saunaCoverIndex >= saunaCoverFiles.length) return;
+
+      const source = `./images/${saunaCoverFiles[saunaCoverIndex++]}`;
+      const coverProbe = new Image();
+
+      coverProbe.onload = () => {
+        saunaCoverSource = source;
+        saunaTimelapseImage.src = source;
+        saunaTimelapseImage.classList.add("geladen");
+        saunaPlaceholder?.remove();
+      };
+
+      coverProbe.onerror = ladeNaechstesSaunaCover;
+      coverProbe.src = source;
+    }
+
+    ladeNaechstesSaunaCover();
+
     const projektBilder = Array.from(bilderReihe.querySelectorAll("img"));
 
     const overlay = document.getElementById("bildOverlay");
@@ -501,6 +558,18 @@
 
       bild.before(bildContainer);
       bildContainer.appendChild(bild);
+
+      if (bild.hasAttribute("data-sauna-timelapse")) {
+        bild.addEventListener("mouseenter", () => {
+          saunaImageHovered = true;
+          if (saunaGifAvailable) bild.src = saunaGifSource;
+        });
+
+        bild.addEventListener("mouseleave", () => {
+          saunaImageHovered = false;
+          if (saunaCoverSource) bild.src = saunaCoverSource;
+        });
+      }
 
       const bildInfo = document.createElement("div");
       bildInfo.className = "bild-info";
@@ -619,10 +688,20 @@
     });
 
     document.getElementById("shuffle").addEventListener("click", () => {
-      for (let i = projektBilder.length - 1; i > 0; i--) {
+      const firstBild = projektBilder.find((bild) =>
+        bild.hasAttribute("data-sauna-timelapse")
+      );
+      const restlicheBilder = projektBilder.filter((bild) => bild !== firstBild);
+
+      for (let i = restlicheBilder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [projektBilder[i], projektBilder[j]] = [projektBilder[j], projektBilder[i]];
+        [restlicheBilder[i], restlicheBilder[j]] = [restlicheBilder[j], restlicheBilder[i]];
       }
+
+      const neueReihenfolge = firstBild
+        ? [firstBild, ...restlicheBilder]
+        : restlicheBilder;
+      projektBilder.splice(0, projektBilder.length, ...neueReihenfolge);
 
       projektBilder.forEach((bild, index) => {
         const container = bild.closest(".bild");
