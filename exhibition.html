@@ -477,19 +477,42 @@
       ["sabrett hotdogs", "metropolitan transportation authority"]
     ];
 
-    const works = [];
-    for (let i = 1; i <= 21; i++) works.push({ file: `iceland-${i}`, title: `iceland-${i}` });
-    for (let i = 1; i <= 26; i++) works.push({ file: `paris-${i}`, title: `paris-${i}` });
-    for (let i = 1; i <= 13; i++) {
-      for (let side = 1; side <= 2; side++) {
-        works.push({
-          file: `foto-${i}.${side}`,
-          title: descriptions[i - 1]?.[side - 1] || `foto-${i}.${side}`
-        });
+    const specialTitles = new Map();
+    for (let i = 1; i <= descriptions.length; i++) {
+      for (let side = 1; side <= descriptions[i - 1].length; side++) {
+        specialTitles.set(
+          `foto-${i}.${side}`,
+          descriptions[i - 1][side - 1]
+        );
       }
     }
 
-    const extensions = [".JPG", ".jpg", ".jpeg", ".png", ".webp"];
+    let works = [];
+    let worksLoaded = false;
+
+    async function loadImageCatalog() {
+      const response = await fetch(
+        "https://api.github.com/repos/fabianmarkus/wachter/contents/images?ref=main"
+      );
+      if (!response.ok) throw new Error("Die Bildliste konnte nicht geladen werden.");
+
+      const files = await response.json();
+      works = files
+        .filter((file) =>
+          file.type === "file" &&
+          /\.(avif|gif|jpe?g|png|webp)$/i.test(file.name)
+        )
+        .map((file) => {
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          return {
+            file: file.name,
+            title: specialTitles.get(baseName) || baseName
+          };
+        });
+
+      worksLoaded = true;
+    }
+
     const wall = document.getElementById("wall");
 
     function randomInteger(min, max) {
@@ -536,18 +559,13 @@
       if (cache.has(work.file)) return cache.get(work.file);
       const promise = new Promise(resolve => {
         const image = new Image();
-        let index = 0;
         image.onload = () => resolve({
           ...work,
           src: image.getAttribute("src"),
           ratio: image.naturalWidth / image.naturalHeight
         });
-        image.onerror = () => {
-          index++;
-          if (index >= extensions.length) resolve(null);
-          else image.src = `./images/${work.file}${extensions[index]}`;
-        };
-        image.src = `./images/${work.file}${extensions[index]}`;
+        image.onerror = () => resolve(null);
+        image.src = `./images/${encodeURIComponent(work.file)}`;
       });
       cache.set(work.file, promise);
       return promise;
@@ -762,6 +780,19 @@
       mobileTinyCount = randomInteger(settings.mobile.tinyMin, settings.mobile.tinyMax);
       desktopCount = randomInteger(settings.desktop.min, settings.desktop.max) + desktopTinyCount;
       mobileCount = randomInteger(settings.mobile.min, settings.mobile.max) + mobileTinyCount;
+      if (!worksLoaded) {
+        try {
+          await loadImageCatalog();
+        } catch (error) {
+          if (request === generation) {
+            wall.removeAttribute("aria-busy");
+            console.error(error);
+          }
+          return;
+        }
+      }
+      if (request !== generation) return;
+
       const candidates = shuffleArray(works);
       const loaded = [];
       wall.setAttribute("aria-busy", "true");
