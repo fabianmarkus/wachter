@@ -322,13 +322,13 @@
       <div class="project-space" aria-hidden="true"></div>
       <section class="project-group" id="commissions" aria-label="Commissions">
         <div class="projekte" aria-label="Commissions">
-        <a class="projekt" href="./cezar.html" data-project="cezar" aria-label="cezar">
+        <a class="projekt" href="./cezar.html" data-project="cezar" data-title="cezar moldovan" aria-label="cezar moldovan">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true" aria-label="sauna">
+        <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true" data-title="sweat sauna" aria-label="sweat sauna">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./jacob.html" data-project="jacob" data-cover-pending="true" aria-label="jacob">
+        <a class="projekt" href="./jacob.html" data-project="jacob" data-title="jacob steinberg" aria-label="jacob steinberg">
           <img alt="" aria-hidden="true">
         </a>
         <a class="projekt" href="./urban.html" data-project="urban" data-cover-pending="true" aria-label="urban">
@@ -425,7 +425,7 @@
       });
 
       const label = projektLabelen[projekt.closest(".project-group").id];
-      label.textContent = projekt.dataset.project;
+      label.textContent = projekt.dataset.title || projekt.dataset.project;
       label.classList.add("is-visible");
       aktivesProjekt = projekt;
       positioniereProjektname(projekt);
@@ -434,7 +434,7 @@
     function loescheProjektname(projekt) {
       const label = projektLabelen[projekt.closest(".project-group").id];
 
-      if (label.textContent === projekt.dataset.project) {
+      if (label.textContent === (projekt.dataset.title || projekt.dataset.project)) {
         label.textContent = "";
         label.classList.remove("is-visible");
         aktivesProjekt = null;
@@ -501,7 +501,9 @@
 
       let dateien = name === "cezar"
         ? ["cezar-01.JPG", ...Array.from({ length: 7 }, (_, index) => `cezar-0${index + 2}.JPG`)]
-        : Array.from({ length: 21 }, (_, index) => index + 1)
+        : name === "jacob"
+          ? Array.from({ length: 11 }, (_, index) => `jacob_strand_${String(index + 1).padStart(2, "0")}.jpg`)
+          : Array.from({ length: 21 }, (_, index) => index + 1)
             .filter((nummer) => !(name === "iceland" && nummer === 10))
             .map((nummer) => `${name}-${nummer}.jpg`);
 
