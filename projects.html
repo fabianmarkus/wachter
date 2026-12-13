@@ -235,10 +235,6 @@
       visibility: visible;
     }
 
-    .projekt[data-cover-pending="true"] img {
-      width: clamp(180px, 24vw, 360px);
-    }
-
     .footer {
       display: flex;
       justify-content: flex-end;
@@ -264,9 +260,6 @@
         max-height: calc(100svh - 100px);
       }
 
-      .projekt[data-cover-pending="true"] img {
-        width: 70vw;
-      }
     }
   </style>
 </head>
@@ -330,13 +323,13 @@
         <a class="projekt" href="./cezar.html" data-project="cezar" data-title="cezar moldovan" aria-label="cezar moldovan">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./sauna.html" data-project="sauna" data-cover-pending="true" data-title="sweat sauna" aria-label="sweat sauna">
+        <a class="projekt" href="./sauna.html" data-project="sauna" data-title="sweat sauna" aria-label="sweat sauna">
           <img alt="" aria-hidden="true">
         </a>
         <a class="projekt" href="./jacob.html" data-project="jacob" data-title="jacob steinberg" aria-label="jacob steinberg">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./urban.html" data-project="urban" data-cover-pending="true" aria-label="urban">
+        <a class="projekt" href="./urban.html" data-project="urban" aria-label="urban">
           <img alt="" aria-hidden="true">
         </a>
         </div>
@@ -354,6 +347,9 @@
         </a>
         <a class="projekt" href="./paris.html" data-project="paris" aria-label="paris">
           <img alt="Paris" aria-hidden="true">
+        </a>
+        <a class="projekt" href="./portugal.html" data-project="portugal" data-title="portugal" aria-label="portugal">
+          <img alt="" aria-hidden="true">
         </a>
         <a class="projekt" href="./usa.html" data-project="usa" aria-label="usa">
           <img alt="USA" aria-hidden="true">
@@ -499,8 +495,6 @@
     }
 
     function ladeZufaelligesCover(projekt, neuesCover = false) {
-      if (projekt.dataset.coverPending === "true") return;
-
       const name = projekt.dataset.project;
       const img = projekt.querySelector("img");
 
@@ -508,9 +502,13 @@
         ? ["cezar-01.JPG", ...Array.from({ length: 7 }, (_, index) => `cezar-0${index + 2}.JPG`)]
         : name === "jacob"
           ? Array.from({ length: 11 }, (_, index) => `jacob_strand_${String(index + 1).padStart(2, "0")}.jpg`)
-          : Array.from({ length: 21 }, (_, index) => index + 1)
-            .filter((nummer) => !(name === "iceland" && nummer === 10))
-            .map((nummer) => `${name}-${nummer}.jpg`);
+          : name === "portugal"
+            ? [...Array.from({ length: 19 }, (_, index) => `portugal_${String(index + 1).padStart(2, "0")}.jpg`), "portugal_30.jpg"]
+            : name === "sauna"
+              ? Array.from({ length: 10 }, (_, index) => `sauna_timelapse_cover_${String(index + 1).padStart(2, "0")}.jpg`)
+              : Array.from({ length: 21 }, (_, index) => index + 1)
+                .filter((nummer) => !(name === "iceland" && nummer === 10))
+                .map((nummer) => `${name}-${nummer}.jpg`);
 
       if (neuesCover && aktuelleCover.has(name) && dateien.length > 1) {
         dateien = dateien.filter(
@@ -520,11 +518,14 @@
 
       mische(dateien);
 
+      projekt.hidden = true;
+
       function ladeNaechstesBild() {
         const datei = dateien.pop();
 
         if (datei === undefined) {
           projekt.classList.remove("hat-cover");
+          projekt.hidden = true;
           return;
         }
 
@@ -532,6 +533,7 @@
 
         bild.onload = () => {
           img.src = bild.src;
+          projekt.hidden = false;
           projekt.classList.add("hat-cover");
           aktuelleCover.set(name, datei);
         };
