@@ -495,56 +495,43 @@
       "sauna_timelapse_cover_09.jpg",
       "sauna_timelapse_cover_10.jpg"
     ].sort(() => Math.random() - 0.5);
-    const saunaTimelapseFrameCount = 213;
+    const saunaTimelapseFrameNumbers = [
+      ...Array.from({ length: 181 }, (_, index) => index + 1),
+      ...Array.from({ length: 24 }, (_, index) => index + 190)
+    ];
     let saunaCoverIndex = 0;
     let saunaCoverSource = "";
     let saunaImageHovered = false;
-    let saunaFrameIndex = 1;
+    let saunaFrameIndex = 0;
     let saunaPlaybackTimer = null;
 
-    function ladeSaunaTimelapseFrame(frameNumber) {
+    function ladeSaunaTimelapseFrame() {
       if (!saunaImageHovered || !saunaTimelapseImage) return;
 
-      const frameQuellen = [
-        `./images/sauna_timelapse_${String(frameNumber).padStart(2, "0")}.jpg`,
-        `./images/sauna_timelapse/saunatimelapse-${frameNumber}.jpg`
-      ];
-
-      function versucheQuelle(quellenIndex) {
-        if (!saunaImageHovered) return;
-
-        if (quellenIndex >= frameQuellen.length) {
-          planeNaechstenSaunaTimelapseFrame();
-          return;
-        }
-
-        saunaTimelapseImage.onerror = () => versucheQuelle(quellenIndex + 1);
-        saunaTimelapseImage.onload = () => {
-          saunaTimelapseImage.onerror = null;
-          saunaTimelapseImage.onload = null;
-          planeNaechstenSaunaTimelapseFrame();
-        };
-        saunaTimelapseImage.src = frameQuellen[quellenIndex];
-      }
-
-      versucheQuelle(0);
-    }
-
-    function planeNaechstenSaunaTimelapseFrame() {
-      if (!saunaImageHovered) return;
-
-      saunaPlaybackTimer = window.setTimeout(() => {
-        saunaFrameIndex = saunaFrameIndex % saunaTimelapseFrameCount + 1;
-        ladeSaunaTimelapseFrame(saunaFrameIndex);
-      }, 120);
+      const frameNumber = saunaTimelapseFrameNumbers[saunaFrameIndex];
+      saunaTimelapseImage.onerror = () => {
+        saunaTimelapseImage.onerror = null;
+        saunaFrameIndex = (saunaFrameIndex + 1) % saunaTimelapseFrameNumbers.length;
+        ladeSaunaTimelapseFrame();
+      };
+      saunaTimelapseImage.onload = () => {
+        saunaTimelapseImage.onerror = null;
+        saunaTimelapseImage.onload = null;
+        saunaPlaybackTimer = window.setTimeout(() => {
+          saunaFrameIndex = (saunaFrameIndex + 1) % saunaTimelapseFrameNumbers.length;
+          ladeSaunaTimelapseFrame();
+        }, 120);
+      };
+      saunaTimelapseImage.src =
+        `./images/sauna_timelapse/saunatimelapse-${frameNumber}.jpg`;
     }
 
     function starteSaunaTimelapse() {
       saunaImageHovered = true;
       if (saunaPlaybackTimer) return;
 
-      saunaFrameIndex = 1;
-      ladeSaunaTimelapseFrame(saunaFrameIndex);
+      saunaFrameIndex = 0;
+      ladeSaunaTimelapseFrame();
     }
 
     function stoppeSaunaTimelapse() {
