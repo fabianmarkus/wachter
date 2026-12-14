@@ -495,20 +495,46 @@
       "sauna_timelapse_cover_09.jpg",
       "sauna_timelapse_cover_10.jpg"
     ].sort(() => Math.random() - 0.5);
-    const saunaGifSource = "./images/sauna_timelapse.gif";
+    const saunaTimelapseFrameNumbers = Array.from(
+      { length: 213 },
+      (_, index) => index + 1
+    ).filter((number) => number < 182 || number > 189);
     let saunaCoverIndex = 0;
     let saunaCoverSource = "";
-    let saunaGifAvailable = false;
     let saunaImageHovered = false;
+    let saunaFrameIndex = 0;
+    let saunaPlaybackTimer = null;
 
-    const saunaGifProbe = new Image();
-    saunaGifProbe.onload = () => {
-      saunaGifAvailable = true;
-      if (saunaImageHovered && saunaTimelapseImage) {
-        saunaTimelapseImage.src = saunaGifSource;
+    function zeigeNaechstenSaunaTimelapseFrame() {
+      if (!saunaTimelapseImage || saunaTimelapseFrameNumbers.length === 0) return;
+
+      const frameNumber = saunaTimelapseFrameNumbers[saunaFrameIndex];
+      saunaTimelapseImage.src =
+        `./images/sauna_timelapse/saunatimelapse-${frameNumber}.jpg`;
+      saunaFrameIndex = (saunaFrameIndex + 1) % saunaTimelapseFrameNumbers.length;
+    }
+
+    function starteSaunaTimelapse() {
+      saunaImageHovered = true;
+      if (saunaPlaybackTimer) return;
+
+      saunaFrameIndex = 0;
+      zeigeNaechstenSaunaTimelapseFrame();
+      saunaPlaybackTimer = window.setInterval(
+        zeigeNaechstenSaunaTimelapseFrame,
+        120
+      );
+    }
+
+    function stoppeSaunaTimelapse() {
+      saunaImageHovered = false;
+      window.clearInterval(saunaPlaybackTimer);
+      saunaPlaybackTimer = null;
+
+      if (saunaCoverSource && saunaTimelapseImage) {
+        saunaTimelapseImage.src = saunaCoverSource;
       }
-    };
-    saunaGifProbe.src = saunaGifSource;
+    }
 
     function ladeNaechstesSaunaCover() {
       if (!saunaTimelapseImage || saunaCoverIndex >= saunaCoverFiles.length) return;
@@ -565,15 +591,8 @@
       bildContainer.appendChild(bild);
 
       if (bild.hasAttribute("data-sauna-timelapse")) {
-        bild.addEventListener("mouseenter", () => {
-          saunaImageHovered = true;
-          if (saunaGifAvailable) bild.src = saunaGifSource;
-        });
-
-        bild.addEventListener("mouseleave", () => {
-          saunaImageHovered = false;
-          if (saunaCoverSource) bild.src = saunaCoverSource;
-        });
+        bild.addEventListener("mouseenter", starteSaunaTimelapse);
+        bild.addEventListener("mouseleave", stoppeSaunaTimelapse);
       }
 
       const bildInfo = document.createElement("div");
