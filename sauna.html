@@ -525,11 +525,11 @@
       "sauna_07.jpg",
       "sauna_08.jpg"
     ];
-    const saunaSwapPairs = [
-      ["sauna_swap_01.1.jpg", "sauna_swap_01.2.jpg"],
-      ["sauna_swap_02.1.webp", "sauna_swap_02.2.webp"],
-      ["sauna_swap_03.1.webp", "sauna_swap_03.2.webp"],
-      ["sauna_swap_04.1.jpg", "sauna_swap_04.2.webp"]
+    const saunaGalerieEintraege = [
+      ["sauna_swap_01.1.jpg", "01", "sauna_swap_01.2.jpg"],
+      ["sauna_swap_02.1.webp", "02", null],
+      ["sauna_swap_03.1.webp", "03", "sauna_swap_03.2.webp"],
+      ["sauna_swap_04.1.jpg", "04", "sauna_swap_04.2.webp"]
     ];
 
     function mischeSaunaBilder(array) {
@@ -540,7 +540,7 @@
       return array;
     }
 
-    const ausgewaehlteCovers = mischeSaunaBilder([...saunaCoverFiles]).slice(0, 3);
+    const ausgewaehlteCovers = mischeSaunaBilder([...saunaCoverFiles]).slice(0, 1);
     const projektBilder = [];
 
     function fuegeSaunaBildHinzu(datei, alt, optionen = {}) {
@@ -576,10 +576,10 @@
       fuegeSaunaBildHinzu(datei, `sauna ${String(index + 1).padStart(2, "0")}`);
     });
 
-    saunaSwapPairs.forEach(([datei, swapDatei], index) => {
-      fuegeSaunaBildHinzu(datei, `sauna swap ${String(index + 1).padStart(2, "0")}`, {
+    saunaGalerieEintraege.forEach(([datei, nummer, swapDatei]) => {
+      fuegeSaunaBildHinzu(datei, `sauna swap ${nummer}`, swapDatei ? {
         swapDatei
-      });
+      } : {});
     });
 
     const saunaTimelapseVideo = document.createElement("video");
@@ -590,12 +590,30 @@
     saunaTimelapseVideo.loop = true;
     saunaTimelapseVideo.playsInline = true;
     saunaTimelapseVideo.setAttribute("aria-hidden", "true");
+    const saunaTimelapseBild = projektBilder.find((bild) =>
+      bild.hasAttribute("data-sauna-timelapse")
+    );
     let saunaTimelapseContainer = null;
     let saunaImageHovered = false;
+    let saunaCoverAktuell = ausgewaehlteCovers[0];
+
+    function waehleZufaelligesSaunaCover() {
+      const moeglicheCovers = saunaCoverFiles.filter((datei) => datei !== saunaCoverAktuell);
+      saunaCoverAktuell = moeglicheCovers[
+        Math.floor(Math.random() * moeglicheCovers.length)
+      ];
+      if (saunaTimelapseBild) {
+        saunaTimelapseBild.src = `./images/${saunaCoverAktuell}`;
+      }
+    }
 
     function starteSaunaTimelapse() {
       if (saunaImageHovered) return;
       saunaImageHovered = true;
+
+      if (saunaTimelapseVideo.readyState >= 2) {
+        saunaTimelapseContainer?.classList.add("sauna-timelapse-video-sichtbar");
+      }
 
       saunaTimelapseVideo.play().then(() => {
         if (saunaImageHovered) {
@@ -609,6 +627,8 @@
     function stoppeSaunaTimelapse() {
       saunaImageHovered = false;
       saunaTimelapseVideo.pause();
+      saunaTimelapseContainer?.classList.remove("sauna-timelapse-video-sichtbar");
+      waehleZufaelligesSaunaCover();
     }
 
     saunaTimelapseVideo.addEventListener("error", () => {
@@ -773,9 +793,9 @@
     });
 
     document.getElementById("shuffle").addEventListener("click", () => {
-      const ersteDreiCovers = projektBilder.slice(0, 3);
-      const restlicheBilder = mischeSaunaBilder(projektBilder.slice(3));
-      const neueReihenfolge = [...ersteDreiCovers, ...restlicheBilder];
+      const timelapseCover = projektBilder[0];
+      const restlicheBilder = mischeSaunaBilder(projektBilder.slice(1));
+      const neueReihenfolge = [timelapseCover, ...restlicheBilder];
       projektBilder.splice(0, projektBilder.length, ...neueReihenfolge);
 
       projektBilder.forEach((bild, index) => {
