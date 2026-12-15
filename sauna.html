@@ -268,6 +268,23 @@
       font-size: 32px;
     }
 
+    .projektinfo {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 600px) {
+      .titelzeile {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+      }
+
+      .projektinfo {
+        flex-basis: 100%;
+      }
+    }
+
     .bild-overlay {
       display: none;
       position: fixed;
@@ -356,6 +373,26 @@
       visibility: visible;
     }
 
+    .sauna-timelapse-video {
+      position: absolute;
+      top: calc(1.2em + 10px);
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 500px;
+      object-fit: contain;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .sauna-timelapse-video-sichtbar .sauna-timelapse-video {
+      visibility: visible;
+    }
+
+    .sauna-timelapse-video-sichtbar .sauna-timelapse-image {
+      visibility: hidden;
+    }
+
   </style>
 </head>
 
@@ -417,6 +454,7 @@
 
     <div class="titelzeile">
       <p class="projekttitel">sweat sauna</p>
+      <p class="projektinfo">2025 / project initiated by markus köhler, maximilian loeschke, hai tom nguyen, jacob steinberg and luna van arendonk</p>
     </div>
 
   </main>
@@ -474,10 +512,6 @@
 
 
     const bilderReihe = document.querySelector(".bilder");
-    const saunaTimelapseFrameNumbers = [
-      ...Array.from({ length: 181 }, (_, index) => index + 1),
-      ...Array.from({ length: 24 }, (_, index) => index + 190)
-    ];
     const saunaCoverFiles = Array.from({ length: 10 }, (_, index) =>
       `sauna_timelapse_cover_${String(index + 1).padStart(2, "0")}.jpg`
     );
@@ -548,93 +582,38 @@
       });
     });
 
-    const saunaTimelapseImage = bilderReihe.querySelector("[data-sauna-timelapse]");
-    const saunaFrameCache = new Map();
+    const saunaTimelapseVideo = document.createElement("video");
+    saunaTimelapseVideo.className = "sauna-timelapse-video";
+    saunaTimelapseVideo.src = "./images/saunatimelapse.webm";
+    saunaTimelapseVideo.preload = "none";
+    saunaTimelapseVideo.muted = true;
+    saunaTimelapseVideo.loop = true;
+    saunaTimelapseVideo.playsInline = true;
+    saunaTimelapseVideo.setAttribute("aria-hidden", "true");
+    let saunaTimelapseContainer = null;
     let saunaImageHovered = false;
-    let saunaFrameIndex = 0;
-    let saunaPlaybackTimer = null;
-
-    function ladeSaunaFrame(index) {
-      if (saunaFrameCache.has(index)) {
-        return saunaFrameCache.get(index);
-      }
-
-      const frameNumber = saunaTimelapseFrameNumbers[index];
-      const frame = new Image();
-      const promise = new Promise((resolve, reject) => {
-        frame.onload = async () => {
-          try {
-            if (frame.decode) await frame.decode();
-          } catch {
-            // Der Browser kann das Bild bereits geladen haben, obwohl decode nicht verfügbar ist.
-          }
-          resolve(frame);
-        };
-        frame.onerror = () => {
-          saunaFrameCache.delete(index);
-          reject(new Error(`Sauna-Frame ${frameNumber} konnte nicht geladen werden.`));
-        };
-        frame.src = `./images/sauna_timelapse/saunatimelapse-${frameNumber}.jpg`;
-      });
-
-      saunaFrameCache.set(index, promise);
-      return promise;
-    }
-
-    function waermeSaunaFrameCache(index) {
-      const vorschauAnzahl = 5;
-      for (let offset = 1; offset <= vorschauAnzahl; offset++) {
-        const naechsterIndex = (index + offset) % saunaTimelapseFrameNumbers.length;
-        ladeSaunaFrame(naechsterIndex).catch(() => {});
-      }
-
-      for (const cacheIndex of saunaFrameCache.keys()) {
-        const abstand = (cacheIndex - index + saunaTimelapseFrameNumbers.length) %
-          saunaTimelapseFrameNumbers.length;
-        if (abstand > vorschauAnzahl && abstand < saunaTimelapseFrameNumbers.length - vorschauAnzahl) {
-          saunaFrameCache.delete(cacheIndex);
-        }
-      }
-    }
-
-    async function ladeSaunaTimelapseFrame() {
-      if (!saunaImageHovered || !saunaTimelapseImage) return;
-
-      const aktuellerFrameIndex = saunaFrameIndex;
-      waermeSaunaFrameCache(aktuellerFrameIndex);
-
-      try {
-        const frame = await ladeSaunaFrame(aktuellerFrameIndex);
-        if (!saunaImageHovered) return;
-
-        saunaTimelapseImage.src = frame.src;
-        saunaTimelapseImage.classList.add("geladen");
-      } catch {
-        if (!saunaImageHovered) return;
-        saunaFrameIndex = (aktuellerFrameIndex + 1) % saunaTimelapseFrameNumbers.length;
-        ladeSaunaTimelapseFrame();
-        return;
-      }
-
-      saunaPlaybackTimer = window.setTimeout(() => {
-        saunaPlaybackTimer = null;
-        if (!saunaImageHovered) return;
-        saunaFrameIndex = (aktuellerFrameIndex + 1) % saunaTimelapseFrameNumbers.length;
-        ladeSaunaTimelapseFrame();
-      }, 120);
-    }
 
     function starteSaunaTimelapse() {
       if (saunaImageHovered) return;
       saunaImageHovered = true;
-      ladeSaunaTimelapseFrame();
+
+      saunaTimelapseVideo.play().then(() => {
+        if (saunaImageHovered) {
+          saunaTimelapseContainer?.classList.add("sauna-timelapse-video-sichtbar");
+        } else {
+          saunaTimelapseVideo.pause();
+        }
+      }).catch(() => {});
     }
 
     function stoppeSaunaTimelapse() {
       saunaImageHovered = false;
-      window.clearTimeout(saunaPlaybackTimer);
-      saunaPlaybackTimer = null;
+      saunaTimelapseVideo.pause();
     }
+
+    saunaTimelapseVideo.addEventListener("error", () => {
+      saunaTimelapseContainer?.classList.remove("sauna-timelapse-video-sichtbar");
+    });
 
     const overlay = document.getElementById("bildOverlay");
     const overlayFoto = document.getElementById("bildOverlayFoto");
@@ -670,6 +649,9 @@
       bildContainer.appendChild(bild);
 
       if (bild.hasAttribute("data-sauna-timelapse")) {
+        saunaTimelapseContainer = bildContainer;
+        bildContainer.classList.add("sauna-timelapse-container");
+        bildContainer.appendChild(saunaTimelapseVideo);
         bild.addEventListener("mouseenter", starteSaunaTimelapse);
         bild.addEventListener("mouseleave", stoppeSaunaTimelapse);
       }

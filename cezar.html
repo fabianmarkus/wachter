@@ -268,6 +268,23 @@
       font-size: 32px;
     }
 
+    .projektinfo {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 600px) {
+      .titelzeile {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+      }
+
+      .projektinfo {
+        flex-basis: 100%;
+      }
+    }
+
     .bild-overlay {
       display: none;
       position: fixed;
@@ -422,6 +439,7 @@
 
     <div class="titelzeile">
       <p class="projekttitel">cezar moldovan</p>
+      <p class="projektinfo">2026 / enclave shelf for arbore</p>
     </div>
 
   </main>
