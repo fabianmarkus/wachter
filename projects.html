@@ -235,16 +235,7 @@
       visibility: visible;
     }
 
-    .projekt.ohne-cover {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 16px;
-      border: 1px solid #ddd;
-    }
-
-    .projekt.ohne-cover img { display: none; }
-    .projekt.ohne-cover::after { content: attr(aria-label); }
+    .projekt[hidden] { display: none; }
 
     .footer {
       display: flex;
@@ -331,16 +322,16 @@
       <div class="project-space" aria-hidden="true"></div>
       <section class="project-group" id="commissions" aria-label="Commissions">
         <div class="projekte" aria-label="Commissions">
-        <a class="projekt" href="./cezar.html" data-project="cezar" data-title="cezar moldovan" aria-label="cezar moldovan">
+        <a class="projekt" hidden href="./cezar.html" data-project="cezar" data-title="cezar moldovan" aria-label="cezar moldovan">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./sauna.html" data-project="sauna" data-title="sweat sauna" aria-label="sweat sauna">
+        <a class="projekt" hidden href="./sauna.html" data-project="sauna" data-title="sweat sauna" aria-label="sweat sauna">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./jacob.html" data-project="jacob" data-title="jacob steinberg" aria-label="jacob steinberg">
+        <a class="projekt" hidden href="./jacob.html" data-project="jacob" data-title="jacob steinberg" aria-label="jacob steinberg">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./urban.html" data-project="urban" aria-label="urban">
+        <a class="projekt" hidden href="./urban.html" data-project="urban" aria-label="urban">
           <img alt="" aria-hidden="true">
         </a>
         </div>
@@ -353,22 +344,22 @@
 
       <section class="project-group" id="personal" aria-label="Personal projects">
         <div class="projekte" aria-label="Personal projects">
-        <a class="projekt" href="./iceland.html" data-project="iceland" aria-label="iceland">
+        <a class="projekt" hidden href="./iceland.html" data-project="iceland" aria-label="iceland">
           <img alt="Iceland" aria-hidden="true">
         </a>
-        <a class="projekt" href="./paris.html" data-project="paris" aria-label="paris">
+        <a class="projekt" hidden href="./paris.html" data-project="paris" aria-label="paris">
           <img alt="Paris" aria-hidden="true">
         </a>
-        <a class="projekt" href="./portugal.html" data-project="portugal" data-title="portugal" aria-label="portugal">
+        <a class="projekt" hidden href="./portugal.html" data-project="portugal" data-title="portugal" aria-label="portugal">
           <img alt="" aria-hidden="true">
         </a>
-        <a class="projekt" href="./usa.html" data-project="usa" aria-label="usa">
+        <a class="projekt" hidden href="./usa.html" data-project="usa" aria-label="usa">
           <img alt="USA" aria-hidden="true">
         </a>
-        <a class="projekt" href="./berlin.html" data-project="berlin" aria-label="berlin">
+        <a class="projekt" hidden href="./berlin.html" data-project="berlin" aria-label="berlin">
           <img alt="Berlin" aria-hidden="true">
         </a>
-        <a class="projekt" href="./indonesia.html" data-project="indonesia" aria-label="indonesia">
+        <a class="projekt" hidden href="./indonesia.html" data-project="indonesia" aria-label="indonesia">
           <img alt="Indonesia" aria-hidden="true">
         </a>
         </div>
@@ -538,14 +529,14 @@
         if (ladeVersionen.get(projekt) !== version) return;
         const datei = kandidaten.shift();
         if (!datei) {
-          if (!aktuelleCover.has(name)) projekt.classList.add("ohne-cover");
+          if (!aktuelleCover.has(name)) projekt.hidden = true;
           return;
         }
         const bild = new Image();
         bild.onload = () => {
           if (ladeVersionen.get(projekt) !== version) return;
           img.src = bild.src;
-          projekt.classList.remove("ohne-cover");
+          projekt.hidden = false;
           projekt.classList.add("hat-cover");
           aktuelleCover.set(name, datei);
         };
