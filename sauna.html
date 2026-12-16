@@ -515,21 +515,18 @@
     const saunaCoverFiles = Array.from({ length: 10 }, (_, index) =>
       `sauna_timelapse_cover_${String(index + 1).padStart(2, "0")}.jpg`
     );
-    const saunaFotoFiles = [
-      "sauna_01.jpg",
-      "sauna_02.webp",
-      "sauna_03.jpg",
-      "sauna_04.jpg",
-      "sauna_05.jpg",
-      "sauna_06.webp",
-      "sauna_07.jpg",
-      "sauna_08.webp"
-    ];
     const saunaGalerieEintraege = [
-      ["sauna_swap_01.1.jpg", "01", "sauna_swap_01.2.webp"],
-      ["sauna_swap_02.1.webp", "02", null],
-      ["sauna_swap_03.1.webp", "03", "sauna_swap_03.2.webp"],
-      ["sauna_swap_04.1.jpg", "04", "sauna_swap_04.2.webp"]
+      ["sauna_01.jpg", "sauna 01"],
+      ["sauna_02.webp", "sauna 02"],
+      ["sauna_swap_03.1.webp", "sauna swap 03", "sauna_swap_03.2.webp"],
+      ["sauna_05.webp", "sauna 05"],
+      ["sauna_04.webp", "sauna 04"],
+      ["sauna_03.webp", "sauna 03"],
+      ["sauna_swap_02.1.webp", "sauna swap 02"],
+      ["sauna_06.webp", "sauna 06"],
+      ["sauna_swap_04.1.jpg", "sauna swap 04", "sauna_swap_04.2.webp"],
+      ["sauna_swap_01.1.jpg", "sauna swap 01", "sauna_swap_01.2.webp"],
+      ["sauna_07.jpg", "sauna 07"]
     ];
 
     function mischeSaunaBilder(array) {
@@ -572,14 +569,8 @@
       });
     });
 
-    saunaFotoFiles.forEach((datei, index) => {
-      fuegeSaunaBildHinzu(datei, `sauna ${String(index + 1).padStart(2, "0")}`);
-    });
-
-    saunaGalerieEintraege.forEach(([datei, nummer, swapDatei]) => {
-      fuegeSaunaBildHinzu(datei, `sauna swap ${nummer}`, swapDatei ? {
-        swapDatei
-      } : {});
+    saunaGalerieEintraege.forEach(([datei, titel, swapDatei]) => {
+      fuegeSaunaBildHinzu(datei, titel, swapDatei ? { swapDatei } : {});
     });
 
     const saunaTimelapseVideo = document.createElement("video");
@@ -650,7 +641,9 @@
 
       const bild = projektBilder[aktuellerIndex];
 
-      overlayFoto.src = bild.src;
+      const istTimelapse = bild.hasAttribute("data-sauna-timelapse");
+      const zufaelligesCover = saunaCoverFiles[Math.floor(Math.random() * saunaCoverFiles.length)];
+      overlayFoto.src = istTimelapse ? `./images/${zufaelligesCover}` : bild.src;
       overlayFoto.alt = bild.alt;
       overlayZaehler.textContent = `${aktuellerIndex + 1}/${projektBilder.length}`;
       overlayWerktitel.textContent = bild.alt;
