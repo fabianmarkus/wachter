@@ -235,6 +235,17 @@
       visibility: visible;
     }
 
+    .projekt.ohne-cover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid #ddd;
+    }
+
+    .projekt.ohne-cover img { display: none; }
+    .projekt.ohne-cover::after { content: attr(aria-label); }
+
     .footer {
       display: flex;
       justify-content: flex-end;
@@ -413,7 +424,7 @@
 
     function positioniereProjektname(projekt) {
       const label = projektLabelen[projekt.closest(".project-group").id];
-      const cover = projekt.querySelector("img").getBoundingClientRect();
+      const cover = projekt.getBoundingClientRect();
       const labelRect = labelBereich.getBoundingClientRect();
       label.style.left = `${Math.max(0, cover.left - labelRect.left)}px`;
     }
@@ -483,81 +494,74 @@
       if (aktivesProjekt) positioniereProjektname(aktivesProjekt);
     });
 
+    const projektBilder = {"sauna":["sauna_timelapse_cover_01.jpg","sauna_timelapse_cover_02.jpg","sauna_timelapse_cover_03.jpg","sauna_timelapse_cover_04.jpg","sauna_timelapse_cover_05.jpg","sauna_timelapse_cover_06.jpg","sauna_timelapse_cover_07.jpg","sauna_timelapse_cover_08.jpg","sauna_timelapse_cover_09.jpg","sauna_timelapse_cover_10.jpg","sauna_01.jpg","sauna_02.webp","sauna_swap_03.1.webp","sauna_swap_03.2.webp","sauna_05.webp","sauna_04.webp","sauna_03.webp","sauna_swap_02.1.webp","sauna_06.webp","sauna_swap_04.1.jpg","sauna_swap_04.2.webp","sauna_swap_01.1.jpg","sauna_swap_01.2.webp","sauna_07.jpg"],"paris":["paris-01.jpg","paris-02.jpg","paris-03.jpg","paris-04.jpg","paris-05.jpg","paris-06.png","paris-07.jpg","paris-08.png","paris-09.jpg","paris-10.jpg","paris-11.jpg","paris-12.jpg","paris-13.png","paris-14.jpg","paris-15.jpg","paris-16.jpg","paris-17.jpg","paris-18.jpg","paris-19.jpg","paris-20.jpg","paris-21.jpg","paris-22.jpg","paris-23.jpg","paris-24.jpg","paris-25.jpg","paris-26.jpg"],"iceland":["iceland-1.jpg","iceland-2.jpg","iceland-3.jpg","iceland-4.jpg","iceland-5.jpg","iceland-6.jpg","iceland-7.jpg","iceland-8.jpg","iceland-9.jpg","iceland-10.jpg","iceland-11.jpg","iceland-12.jpg","iceland-13.jpg","iceland-14.jpg","iceland-15.jpg","iceland-16.jpg","iceland-17.jpg","iceland-18.jpg","iceland-19.jpg","iceland-20.jpg","iceland-21.jpg"],"portugal":["portugal_01.jpg","portugal_02.jpg","portugal_03.jpg","portugal_04.jpg","portugal_05.jpg","portugal_06.jpg","portugal_07.jpg","portugal_08.jpg","portugal_09.jpg","portugal_10.jpg","portugal_11.jpg","portugal_12.jpg","portugal_13.jpg","portugal_14.jpg","portugal_15.jpg","portugal_16.jpg","portugal_17.jpg","portugal_18.jpg","portugal_19.jpg","portugal_20.jpg"],"cezar":["cezar-01.JPG","cezar-02.JPG","cezar-03.JPG","cezar-04.JPG","cezar-05.JPG","cezar-06.JPG","cezar-07.JPG","cezar-08.JPG"],"jacob":["jacob_strand_01.jpg","jacob_strand_02.jpg","jacob_strand_03.jpg","jacob_strand_04.jpg","jacob_strand_05.jpg","jacob_strand_06.jpg","jacob_strand_07.jpg","jacob_strand_08.jpg","jacob_strand_09.jpg","jacob_strand_10.jpg","jacob_strand_11.jpg"]};
     const aktuelleCover = new Map();
+    const ladeVersionen = new WeakMap();
 
     function mische(array) {
       for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [array[i], array[j]] = [array[j], array[i]];
       }
-
       return array;
     }
 
-    function ladeZufaelligesCover(projekt, neuesCover = false) {
+    function mischeProjektReihen() {
+      Object.values(projektLabelen).forEach(label => {
+        label.textContent = "";
+        label.classList.remove("is-visible");
+      });
+      aktivesProjekt = null;
+      document.querySelectorAll(".projekte").forEach(reihe => {
+        const vorher = Array.from(reihe.querySelectorAll(".projekt"));
+        const reihenfolge = mische([...vorher]);
+        if (reihenfolge.length > 1 && reihenfolge.every((p, i) => p === vorher[i])) {
+          reihenfolge.push(reihenfolge.shift());
+        }
+        reihe.append(...reihenfolge);
+        reihe.scrollLeft = 0;
+      });
+      projekte.forEach(projekt => delete projekt.dataset.nameAngezeigt);
+    }
+
+    function ladeZufaelligesCover(projekt) {
       const name = projekt.dataset.project;
       const img = projekt.querySelector("img");
-
-      let dateien = name === "cezar"
-        ? ["cezar-01.JPG", ...Array.from({ length: 7 }, (_, index) => `cezar-0${index + 2}.JPG`)]
-        : name === "jacob"
-          ? Array.from({ length: 11 }, (_, index) => `jacob_strand_${String(index + 1).padStart(2, "0")}.jpg`)
-          : name === "portugal"
-            ? [...Array.from({ length: 19 }, (_, index) => `portugal_${String(index + 1).padStart(2, "0")}.jpg`), "portugal_20.jpg"]
-            : name === "sauna"
-              ? Array.from({ length: 10 }, (_, index) => `sauna_timelapse_cover_${String(index + 1).padStart(2, "0")}.jpg`)
-              : Array.from({ length: 21 }, (_, index) => index + 1)
-                .filter((nummer) => !(name === "iceland" && nummer === 10))
-                .map((nummer) => `${name}-${nummer}.jpg`);
-
-      if (neuesCover && aktuelleCover.has(name) && dateien.length > 1) {
-        dateien = dateien.filter(
-          (datei) => datei !== aktuelleCover.get(name)
-        );
-      }
-
-      mische(dateien);
-
-      projekt.hidden = true;
+      const version = (ladeVersionen.get(projekt) || 0) + 1;
+      ladeVersionen.set(projekt, version);
+      const dateien = [...(projektBilder[name] || [])];
+      const bisher = aktuelleCover.get(name);
+      const kandidaten = mische(dateien.filter(datei => datei !== bisher));
+      if (bisher) kandidaten.push(bisher);
 
       function ladeNaechstesBild() {
-        const datei = dateien.pop();
-
-        if (datei === undefined) {
-          projekt.classList.remove("hat-cover");
-          projekt.hidden = true;
+        if (ladeVersionen.get(projekt) !== version) return;
+        const datei = kandidaten.shift();
+        if (!datei) {
+          if (!aktuelleCover.has(name)) projekt.classList.add("ohne-cover");
           return;
         }
-
         const bild = new Image();
-
         bild.onload = () => {
+          if (ladeVersionen.get(projekt) !== version) return;
           img.src = bild.src;
-          projekt.hidden = false;
+          projekt.classList.remove("ohne-cover");
           projekt.classList.add("hat-cover");
           aktuelleCover.set(name, datei);
         };
-
         bild.onerror = ladeNaechstesBild;
-        bild.src = `./images/${datei}`;
+        bild.src = `./images/${encodeURIComponent(datei)}`;
       }
-
       ladeNaechstesBild();
     }
 
-    function shuffleCovers() {
-      projekte.forEach((projekt) => {
-        ladeZufaelligesCover(projekt, true);
-      });
+    function shuffleProjekte() {
+      mischeProjektReihen();
+      projekte.forEach(ladeZufaelligesCover);
     }
 
-    projekte.forEach((projekt) => {
-      ladeZufaelligesCover(projekt);
-    });
-
-    document
-      .getElementById("shuffle-button")
-      .addEventListener("click", shuffleCovers);
+    shuffleProjekte();
+    document.getElementById("shuffle-button").addEventListener("click", shuffleProjekte);
 
     // Vertikales Mausrad in horizontales Scrollen umwandeln.
     document.querySelectorAll(".projekte").forEach((projektReihe) => {
