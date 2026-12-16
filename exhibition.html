@@ -165,13 +165,41 @@
       text-align: left;
       overflow-wrap: anywhere;
     }
+    .caption-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      text-align: left;
+    }
+    .caption-line a, .bild-overlay-projektlink {
+      color: inherit;
+      text-decoration: none;
+    }
+    .caption-line a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+    .caption-line .caption-number { flex: 0 0 auto; text-align: right; }
     .artwork figcaption {
       position: absolute;
       bottom: calc(100% + 3px);
       left: 0;
       width: 100%;
       visibility: hidden;
-      pointer-events: none;
+      pointer-events: auto;
+    }
+    .artwork figcaption::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: 4px;
     }
     @media (hover: hover) and (pointer: fine) {
       .artwork:hover figcaption { visibility: visible; }
@@ -284,7 +312,7 @@
     }
 
     .bild-overlay-werktitel {
-      text-align: right;
+      text-align: left;
     }
 
     .bild-overlay-bildbereich {
@@ -416,8 +444,8 @@
   <!-- Fullscreen-Modus aus iceland.html. -->
   <dialog class="bild-overlay" id="fullscreen" aria-label="Ausstellung in Vollbildansicht">
     <div class="bild-overlay-kopfzeile">
+      <span class="bild-overlay-werktitel" id="bildOverlayWerktitel"></span>
       <p class="bild-overlay-zaehler" id="bildOverlayZaehler" aria-live="polite"></p>
-      <p class="bild-overlay-werktitel" id="bildOverlayWerktitel"></p>
     </div>
 
     <div class="bild-overlay-bildbereich" id="bildOverlayBildbereich">
@@ -487,6 +515,35 @@
       }
     }
 
+    // Die Gruppen entsprechen den Bildern der jeweiligen Projektgalerie.
+    const projectImages = [{"title":"sweat sauna","url":"sauna.html","groups":[["sauna_timelapse_cover_01.jpg","sauna_timelapse_cover_02.jpg","sauna_timelapse_cover_03.jpg","sauna_timelapse_cover_04.jpg","sauna_timelapse_cover_05.jpg","sauna_timelapse_cover_06.jpg","sauna_timelapse_cover_07.jpg","sauna_timelapse_cover_08.jpg","sauna_timelapse_cover_09.jpg","sauna_timelapse_cover_10.jpg"],["sauna_01.jpg"],["sauna_02.webp"],["sauna_swap_03.1.webp","sauna_swap_03.2.webp"],["sauna_05.webp"],["sauna_04.webp"],["sauna_03.webp"],["sauna_swap_02.1.webp"],["sauna_06.webp"],["sauna_swap_04.1.jpg","sauna_swap_04.2.webp"],["sauna_swap_01.1.jpg","sauna_swap_01.2.webp"],["sauna_07.jpg"]]},{"title":"paris","url":"paris.html","groups":[["paris-01.jpg"],["paris-02.jpg"],["paris-03.jpg"],["paris-04.jpg"],["paris-05.jpg"],["paris-06.png"],["paris-07.jpg"],["paris-08.png"],["paris-09.jpg"],["paris-10.jpg"],["paris-11.jpg"],["paris-12.jpg"],["paris-13.png"],["paris-14.jpg"],["paris-15.jpg"],["paris-16.jpg"],["paris-17.jpg"],["paris-18.jpg"],["paris-19.jpg"],["paris-20.jpg"],["paris-21.jpg"],["paris-22.jpg"],["paris-23.jpg"],["paris-24.jpg"],["paris-25.jpg"],["paris-26.jpg"]]},{"title":"iceland","url":"iceland.html","groups":[["iceland-1.jpg"],["iceland-2.jpg"],["iceland-3.jpg"],["iceland-4.jpg"],["iceland-5.jpg"],["iceland-6.jpg"],["iceland-7.jpg"],["iceland-8.jpg"],["iceland-9.jpg"],["iceland-10.jpg"],["iceland-11.jpg"],["iceland-12.jpg"],["iceland-13.jpg"],["iceland-14.jpg"],["iceland-15.jpg"],["iceland-16.jpg"],["iceland-17.jpg"],["iceland-18.jpg"],["iceland-19.jpg"],["iceland-20.jpg"],["iceland-21.jpg"]]},{"title":"portugal","url":"portugal.html","groups":[["portugal_01.jpg"],["portugal_02.jpg"],["portugal_03.jpg"],["portugal_04.jpg"],["portugal_05.jpg"],["portugal_06.jpg"],["portugal_07.jpg"],["portugal_08.jpg"],["portugal_09.jpg"],["portugal_10.jpg"],["portugal_11.jpg"],["portugal_12.jpg"],["portugal_13.jpg"],["portugal_14.jpg"],["portugal_15.jpg"],["portugal_16.jpg"],["portugal_17.jpg"],["portugal_18.jpg"],["portugal_19.jpg"],["portugal_20.jpg"]]},{"title":"cezar moldovan","url":"cezar.html","groups":[["cezar-01.JPG"],["cezar-02.JPG"],["cezar-03.JPG"],["cezar-04.JPG"],["cezar-05.JPG"],["cezar-06.JPG"],["cezar-07.JPG"],["cezar-08.JPG"]]},{"title":"jacob steinberg","url":"jacob.html","groups":[["jacob_strand_01.webp"],["jacob_strand_02.webp"],["jacob_strand_03.webp"],["jacob_strand_04.webp"],["jacob_strand_05.webp"],["jacob_strand_06.webp"],["jacob_strand_07.webp"],["jacob_strand_08.webp"],["jacob_strand_09.webp"],["jacob_strand_10.webp"],["jacob_strand_11.webp"]]}];
+    const projectByFile = new Map();
+    for (const project of projectImages) {
+      project.groups.forEach((files, index) => {
+        for (const file of files) projectByFile.set(file.toLowerCase(), {
+          title: project.title, url: project.url, number: index + 1, total: project.groups.length
+        });
+      });
+    }
+
+    function fillCaption(element, work) {
+      element.replaceChildren();
+      element.classList.add("caption-line");
+      if (!work.project) {
+        element.textContent = work.title;
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = `./${work.project.url}`;
+      const title = document.createElement("span");
+      title.textContent = work.project.title;
+      const number = document.createElement("span");
+      number.className = "caption-number";
+      number.textContent = `${work.project.number}/${work.project.total}`;
+      link.append(title, number);
+      element.append(link);
+    }
+
     let works = [];
     let worksLoaded = false;
 
@@ -507,6 +564,7 @@
           const baseName = file.name.replace(/\.[^.]+$/, "");
           return {
             file: file.name,
+            project: projectByFile.get(file.name.toLowerCase()) || null,
             title: specialTitles.get(baseName) || baseName
           };
         });
@@ -686,7 +744,7 @@
 
             for (const size of sizes) {
               probe.style.width = `${size.w}px`;
-              probe.textContent = size.work.title;
+              fillCaption(probe, size.work);
               size.captionH = Math.ceil(probe.getBoundingClientRect().height) + 3;
               size.totalH = size.h + size.captionH;
             }
@@ -725,8 +783,7 @@
       figure.style.top = `${box.y + box.captionH}px`;
       figure.style.width = `${box.w}px`;
       figure.style.height = `${box.h}px`;
-      caption.textContent = box.work.title;
-      caption.setAttribute("aria-hidden", "true");
+      fillCaption(caption, box.work);
       button.type = "button";
       button.setAttribute("aria-label", `${box.work.title} – Vollbild öffnen`);
       image.alt = box.work.title;
@@ -875,8 +932,18 @@
       const bild = slides[aktuellerIndex];
       overlayFoto.src = bild.src;
       overlayFoto.alt = bild.title;
-      overlayZaehler.textContent = `${aktuellerIndex + 1}/${slides.length}`;
-      overlayWerktitel.textContent = bild.title;
+      overlayWerktitel.replaceChildren();
+      if (bild.project) {
+        const link = document.createElement("a");
+        link.className = "bild-overlay-projektlink";
+        link.href = `./${bild.project.url}`;
+        link.textContent = bild.project.title;
+        overlayWerktitel.append(link);
+        overlayZaehler.textContent = `${bild.project.number}/${bild.project.total}`;
+      } else {
+        overlayWerktitel.textContent = bild.title;
+        overlayZaehler.textContent = `${aktuellerIndex + 1}/${slides.length}`;
+      }
       aktualisiereOverlayBreite();
       scheduleOverlayBreite();
     }
