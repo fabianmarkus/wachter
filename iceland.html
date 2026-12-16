@@ -172,16 +172,12 @@
       right: 0;
       display: flex;
       justify-content: flex-start;
+      text-align: left;
       align-items: baseline;
-      gap: 0.3em;
       font-size: 16px;
       line-height: 1.2;
       visibility: hidden;
       pointer-events: none;
-    }
-
-    .bild-info-titel {
-      text-align: left;
     }
 
     @media (max-width: 600px) {
@@ -270,14 +266,9 @@
       gap: 24px;
     }
 
-    .bild-overlay-zaehler,
-    .bild-overlay-werktitel {
+    .bild-overlay-zaehler {
       margin: 0;
       font-size: 16px;
-    }
-
-    .bild-overlay-werktitel {
-      text-align: right;
     }
 
     .bild-overlay-bildbereich {
@@ -414,7 +405,6 @@
 
     <div class="bild-overlay-kopfzeile">
       <p class="bild-overlay-zaehler" id="bildOverlayZaehler"></p>
-      <p class="bild-overlay-werktitel" id="bildOverlayWerktitel"></p>
     </div>
 
     <div class="bild-overlay-bildbereich" id="bildOverlayBildbereich">
@@ -468,7 +458,6 @@
     const overlay = document.getElementById("bildOverlay");
     const overlayFoto = document.getElementById("bildOverlayFoto");
     const overlayZaehler = document.getElementById("bildOverlayZaehler");
-    const overlayWerktitel = document.getElementById("bildOverlayWerktitel");
     const overlayBildbereich = document.getElementById("bildOverlayBildbereich");
     const overlaySchliessen = document.getElementById("bildOverlaySchliessen");
 
@@ -483,12 +472,11 @@
       overlayFoto.src = bild.src;
       overlayFoto.alt = bild.alt;
       overlayZaehler.textContent = `${aktuellerIndex + 1}/${projektBilder.length}`;
-      overlayWerktitel.textContent = bild.alt;
 
       aktualisiereOverlayBreite();
     }
 
-    // Nummerierung und Werktitel für jedes Bild erstellen
+    // Nummerierung für jedes Bild erstellen
     projektBilder.forEach((bild, index) => {
       const nummer = index + 1;
 
@@ -504,12 +492,7 @@
       const bildNummer = document.createElement("span");
       bildNummer.textContent = `${nummer}/${projektBilder.length}`;
 
-      const bildTitel = document.createElement("span");
-      bildTitel.className = "bild-info-titel";
-      bildTitel.textContent = bild.alt;
-
       bildInfo.appendChild(bildNummer);
-      bildInfo.appendChild(bildTitel);
       bildContainer.appendChild(bildInfo);
 
       // Vollbildmodus öffnen
